@@ -845,6 +845,27 @@ Eventos actuales:
     ranking, se puede wirear más adelante — preguntar antes.
 - sw subió a **v3.56**.
 
+### Etapa 24 — 10 al 12/10/2026 (desde otra PC; reconstruida desde los commits)
+- `deb6c6a` app alineada con los mensajes informativos al grupo: qué llevar, llegada y acceso,
+  qué prepara cada patrulla, qué se evalúa, convivencia. Quedaron **14 juegos** (ya no 24).
+- `d092824` vehículos por patrulla, solo Staff (`campajor_privado/<clave>/vehiculos`).
+- `2afe218` escudos sin recorte + color Beige.
+- `e213f6f` portal del líder: sketch, fotos visibles con el PIN de la patrulla, aseo.
+- `57d84ab` Cronograma, Postas y Juegos pasan a ser **solo Staff** (sigilo). sw v3.61.
+
+### Etapa 25 — Post-evento, hasta el 02/11/2026 (sw v3.71; reconstruida desde el código)
+- Se publicó en el sitio desde otra PC pero **no se commiteó en ese momento**. Se recuperó el
+  14/12/2026 de `JORNADAS-PC-nueva.zip`; se comprobó que era idéntico a producción.
+- **Palmarés oficial** en Ranking: `PALMARES_CJ` (hardcodeado) + `renderPalmaresCj()`. Campeón
+  **Raza Guaraní**, sub-campeón **Loritos**, más los premios individuales y grupales.
+- **Puntuación definida** (cierra la decisión abierta de octubre): cada puesto vale 15 − posición
+  (1° = 14 … 14° = 1), todos suman; desempate por cantidad de 1°, 2° y 3°. Función única
+  `rankingOrdenCj()`; excluye al Plantel; cada puntaje guarda `pos`. El público ve puestos, no puntos.
+- `renderEspecialesCj()`: ganadores de especiales; queda oculto mientras exista `PALMARES_CJ`.
+- `generarInformeCj()` (Organización): informe imprimible/PDF de todo el evento. Incluye
+  vehículos y correo del líder si el que lo abre tiene permiso: **no difundirlo tal cual**.
+- "Fogón" pasó a llamarse **"Noche de Fuego"** en los títulos principales.
+
 ---
 
 ## 3. Cuentas y accesos (CRÍTICO para trabajar desde otra máquina)
@@ -855,7 +876,7 @@ Eventos actuales:
 | **Firebase Auth (login staff en la app)** | `hassan.chaar@gmail.com` + contraseña (dueño del proyecto) **+ otros accesos de staff que el admin cree desde la app** (Etapa 15, pestaña Staff → "🔐 Accesos de Staff") | Se ingresa con el botón "Entrar" → sección staff de la app. Cualquier acceso creado ahí tiene los MISMOS permisos que el admin dueño. Las contraseñas las elige quien crea/usa cada cuenta (nunca guardarlas en ningún archivo). |
 | **Cloudflare Pages** (proyecto `jornadas`) | `hassan.chaar@gmail.com` (OAuth) | Account: "Hassan.chaar@gmail.com's Account", ID `86ef61bd99401cf86d8de0d1b0f8020b`. En una máquina nueva: `wrangler login` con esa cuenta. |
 | **GitHub** | usuario `hassanchaar-1007` | Repo: `github.com/hassanchaar-1007/torneo-mjjsxx` (rama `main`). |
-| **Claude** (para trabajar con Claude Code / extensión Chrome) | `andre.oliveira@acte-sa.com` | Es la cuenta con plan pago. OJO: la cuenta de Claude `hassan.chaar@gmail.com` NO tiene plan para "Claude in Chrome". |
+| **Claude** | cualquier cuenta de Claude con plan | No afecta al proyecto: cambiar de cuenta no toca archivos, GitHub, Firebase ni Cloudflare. |
 
 ### El "baile de perfiles de Chrome" (aprendido a los golpes)
 La PC del usuario tiene varios perfiles de Chrome: **hassan** (Google `hassan.chaar@gmail.com`),
@@ -1295,7 +1316,15 @@ en el repo, aunque estén gitignored — mejor no tentar al destino.
 
 ---
 
-## 13. Estado actual y pendientes (al cierre de la sesión del 12/07/2026)
+## 13. Estado actual y pendientes
+
+### 📍 Estado al 14/12/2026 (esto es lo vigente)
+- El **CAMPAJOR ya se hizo** (17-18/10/2026, Tati Yupi). Sitio en vivo: **sw v3.71**, con palmarés.
+- Antes de deployar, comparar la versión de `sw.js` local con la del sitio en vivo: si la local es
+  menor, falta traer trabajo de otra PC y el deploy haría retroceder el sitio.
+- Pendiente para 2027: runbook 9.7 (año, fechas, archivar datos) y sacar o reemplazar `PALMARES_CJ`.
+
+> Lo que sigue en esta sección es **histórico, del 12/07/2026**.
 
 > ⚠️ Esta sección quedó congelada en el 12/07/2026. Para el estado real y los pendientes
 > vigentes, ver las **Etapas 6 a 11** en la sección 2 (roles/reglamento, layout, carga masiva,

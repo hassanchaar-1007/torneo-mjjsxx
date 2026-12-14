@@ -642,8 +642,10 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
       <div class="form-group"><label>Motivo</label><input id="cj-pr-motivo" placeholder="Ej: ayudaron a otra patrulla en el juego 12"></div>
       <button class="btn btn-primary btn-sm" onclick="addPremioCj()">Otorgar 🏅</button>
     </div>
+    <div id="cj-palmares"></div>
     <div id="cj-subcampos-copa"></div>
     <div id="cj-ranking-list"></div>
+    <div id="cj-especiales-list"></div>
     <div id="cj-premios-list"></div>
   </div>
 </div>
@@ -958,7 +960,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     </div>
 
     <div class="card" style="border:1px dashed rgba(255,90,90,.5);">
-      <div style="font-size:12px;color:#ff6b6b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">🔥 Jefe de Fogón</div>
+      <div style="font-size:12px;color:#ff6b6b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">🔥 Jefe de la Noche de Fuego</div>
       <div style="margin-top:5px;"><span style="font-size:10.5px;font-weight:800;border:1px solid rgba(255,90,90,.6);border-radius:10px;padding:1px 8px;margin-right:4px;display:inline-block;">+ ayudantes</span> <span style="font-size:10.5px;font-weight:800;border:1px solid #ff6b6b;color:#ff6b6b;border-radius:10px;padding:1px 8px;display:inline-block;">❤️‍🔥 Caridad</span></div>
       <div style="background:var(--navy3,#121a42);border:1px solid var(--w30);border-radius:10px;padding:8px 10px;margin:8px 0;">
         <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">👤 A cargo este año (Plantel J52)</div>
@@ -1051,6 +1053,12 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <div class="section-title">🏗️ Organización · Solo Staff</div>
     <p style="color:var(--w50);font-size:12.5px;margin-bottom:14px;">Acá vamos armando el espíritu del año — todo lo que se charla en el grupo del plantel, organizado y entrelazado con las virtudes, el Tesoro y Jornadas. Se va sumando con cada reunión.</p>
 
+    <div class="card" style="border:2px solid var(--neon);text-align:center;">
+      <div style="font-size:12px;color:var(--neon);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">📄 Informe completo del Campajor</div>
+      <p style="font-size:12px;color:var(--w50);margin:4px 0 10px;line-height:1.5;">Genera un informe con TODA la actividad: cronograma, postas, juegos, encargados, patrullas, integrantes, líderes, vehículos, ranking, palmarés y los cargos del plantel — se abre en una pestaña nueva listo para imprimir o guardar en PDF.</p>
+      <button class="btn btn-primary" onclick="generarInformeCj()">📄 Generar informe</button>
+    </div>
+
     <div class="card" style="border-left:3px solid var(--gold);">
       <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">🔥 Consigna del año: «Jornadicemos el Campajor»</div>
       <p style="margin-top:8px;font-size:13px;line-height:1.55;color:var(--w80);">Que el campamento no sea solo juegos y postas: que respire el espíritu entero del Movimiento. Esto pidió el plantel para esta edición:</p>
@@ -1079,7 +1087,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     </div>
 
     <div class="card" style="border:1px solid #ff6b6b;">
-      <div style="font-size:12px;color:#ff6b6b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">🔥 Fogón · Números artísticos</div>
+      <div style="font-size:12px;color:#ff6b6b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">🔥 Noche de Fuego · Números artísticos</div>
       <p style="font-size:12px;color:var(--w50);margin-top:6px;line-height:1.5;">Cargá cada número en el orden de presentación: patrulla, tema o nombre del número, y la puntuación. El escudo de la patrulla aparece solo. El de mayor puntaje queda marcado como 🏆 mejor presentación.</p>
       <div id="cj-fogon-cont" style="margin-top:12px;"></div>
     </div>
@@ -2878,7 +2886,7 @@ var CRONO_SAB_CJ = [
   ['13:45–14:30','Apertura oficial (patrullas y jefes) · Oración inicial: "la oración es el oxígeno del alma"'],
   ['14:30–17:30','Juegos (24) — cada uno trabaja una virtud'],
   ['17:30–19:30','Cena + preparación de números artísticos'],
-  ['20:00–23:00','Fogón (canciones, danzas, representaciones) · Cierre con los frutos: Escucha, Silencio y Diálogo'],
+  ['20:45–23:00','Noche de Fuego (canciones, danzas, representaciones) · Cierre con los frutos: Escucha, Silencio y Diálogo'],
   ['23:00–05:00','Libre y descanso']
 ];
 var CRONO_DOM_CJ = [
@@ -2897,7 +2905,7 @@ var FOGON_DETALLE_DEFAULT_CJ = [
   '1) Encendido de la llama — se prende el fuego. Momento simbólico que abre la noche.',
   '2) Palabra del Fogón — Richard Fernández abre con palabras emotivas sobre la llama interior: la fe que a veces se quiere apagar pero siempre hay que volver a encender; el ejemplo de Caperucitas y Loros; la llama nueva de los que recién salen; y el cierre ligado al Cuarto Día (la llama se la llevan a la vida).',
   '3) Animación / descontracción — Richard + Mónica Fernández hacen una serie de actividades cortas (cantos de Jornadas, dinámicas, un juego rápido) para cortar el aburrimiento, soltar al grupo y levantar el ánimo antes de los números.',
-  '4) Números artísticos — se presentan de a uno (ver módulo "🔥 Fogón · Números artísticos"). Graciosos, fábulas con enseñanza, canto, baile con coreo. Richard/Mónica hacen de nexo entre número y número.',
+  '4) Números artísticos — se presentan de a uno (ver módulo "🔥 Noche de Fuego · Números artísticos"). Graciosos, fábulas con enseñanza, canto, baile con coreo. Richard/Mónica hacen de nexo entre número y número.',
   '5) Premiación — se elige la Mejor Presentación (criterios: creatividad, mensaje/enseñanza, energía y participación de toda la patrulla, reacción del público).',
   '6) Cierre — palabra final breve ligada a la llama + canto de cierre, dejando el clima tendido hacia el domingo (Rosario y Misa). Frutos: Escucha, Silencio y Diálogo.'
 ].join('\n');
@@ -4009,7 +4017,7 @@ function renderDashboardStaffCj(){
   if(!patrullas.length){ c.innerHTML=''; return; }
   var totals={}; patrullas.forEach(function(p){ totals[p.nombre]=0; });
   (dataCj.puntajes||[]).forEach(function(x){ if(totals[x.patrulla]===undefined) totals[x.patrulla]=0; totals[x.patrulla]+=Number(x.puntos)||0; });
-  var orden=Object.keys(totals).map(function(k){return {nombre:k,pts:totals[k]};}).sort(function(a,b){return b.pts-a.pts;});
+  var orden=rankingOrdenCj();
   var posPorNombre={}; orden.forEach(function(r,i){ posPorNombre[r.nombre]=i+1; });
   function pintar(gritos){
     c.innerHTML = '<div class="card" style="border:1px solid var(--gold-dim);">'
@@ -4020,7 +4028,7 @@ function renderDashboardStaffCj(){
           var g=gritos[p.nombre];
           return '<div style="border-top:1px solid var(--w20,rgba(255,255,255,.1));padding:10px 0;">'
             + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong style="flex:1;">'+iconoRemeraCj(p)+esc(p.nombre)+'</strong>'
-            + '<span style="color:var(--gold);font-weight:800;">🏆 '+(totals[p.nombre]||0)+' pts</span><span style="color:var(--w50);font-size:12px;">· puesto '+posPorNombre[p.nombre]+'</span></div>'
+            + '<span style="color:var(--gold);font-weight:800;">🏆 '+(totals[p.nombre]||0)+' pts</span><span style="color:var(--w50);font-size:12px;">· puesto '+(posPorNombre[p.nombre]||'—')+'</span></div>'
             + '<div style="font-size:12px;color:var(--w50);margin-top:4px;">📸 Fotos familiares: '+okFotos+'/'+ints.length+(ints.length&&okFotos<ints.length?' <span style="color:var(--gold);">— faltan '+(ints.length-okFotos)+'</span>':(ints.length?' ✅':''))+'</div>'
             + (g&&g.grito ? '<div style="font-size:12.5px;color:var(--w80);margin-top:4px;font-style:italic;">📣 "'+esc(g.grito)+'"</div>' : '<div style="font-size:11.5px;color:var(--w50);margin-top:4px;">📣 Todavía no cargaron su grito de guerra</div>')
             + '</div>';
@@ -4037,8 +4045,26 @@ function renderDashboardStaffCj(){
     if(pr && pr.catch) pr.catch(function(){});
   } else { pintar({}); }
 }
+// Orden del ranking CAMPAJOR: suma de puntos (cada puesto vale 15-posicion → 1°=14 … 14°=1,
+// TODOS los puestos suman). Desempate: más 1°s, luego más 2°s, luego más 3°s (la posición de
+// cada actividad se guarda en x.pos de cada puntaje). Lo usan renderRankingCj, el dashboard de
+// staff y puntajeYPosicionCj para que el puesto sea idéntico en toda la app.
+function rankingOrdenCj(){
+  var d=loadCj();
+  var t={},u={},ds={},tr={};
+  (d.patrullas||[]).forEach(function(p){ t[p.nombre]=0;u[p.nombre]=0;ds[p.nombre]=0;tr[p.nombre]=0; });
+  (d.puntajes||[]).forEach(function(x){
+    if(t[x.patrulla]===undefined){t[x.patrulla]=0;u[x.patrulla]=0;ds[x.patrulla]=0;tr[x.patrulla]=0;}
+    t[x.patrulla]+=Number(x.puntos)||0;
+    var p=Number(x.pos); if(p===1)u[x.patrulla]++; else if(p===2)ds[x.patrulla]++; else if(p===3)tr[x.patrulla]++;
+  });
+  return Object.keys(t).filter(function(k){ return !/PLANTEL/i.test(k); })
+    .map(function(k){return {nombre:k,pts:t[k],uno:u[k],dos:ds[k],tres:tr[k]};})
+    .sort(function(a,b){ return (b.pts-a.pts)||(b.uno-a.uno)||(b.dos-a.dos)||(b.tres-a.tres); });
+}
 function renderRankingCj(){
   dataCj=loadCj();
+  try{ renderPalmaresCj(); }catch(e){}
   try{ renderDashboardStaffCj(); }catch(e){}
   var pf=document.getElementById('cj-puntaje-form'); if(pf) pf.style.display = isAdmin()?'block':'none';
   var prf=document.getElementById('cj-premio-form'); if(prf) prf.style.display = isAdmin()?'block':'none';
@@ -4060,21 +4086,21 @@ function renderRankingCj(){
         + scArr.map(function(r,i){
             return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;'+(i?'border-top:1px solid var(--w20,rgba(255,255,255,.1));':'')+'">'
               +'<div style="font-size:18px;width:30px;text-align:center;">'+(i===0?'🏆':(i+1)+'.')+'</div>'
-              +'<div style="flex:1;font-weight:800;">'+subcampoBadgeCj(r.sc)+' <span style="color:var(--w50);font-size:12px;font-weight:600;">('+r.n+' patrullas)</span></div>'
-              +'<div style="color:var(--gold);font-weight:900;font-size:17px;">'+r.pts+'</div></div>';
+              +'<div style="flex:1;font-weight:800;">'+subcampoBadgeCj(r.sc)+' <span style="color:var(--w50);font-size:12px;font-weight:600;">('+r.n+' patrullas)</span></div></div>';
           }).join('')+'</div>';
     } else { copa.innerHTML=''; }
   }
-  var arr=Object.keys(totals).map(function(k){return {nombre:k,pts:totals[k]};}).sort(function(a,b){return b.pts-a.pts;});
+  var arr=rankingOrdenCj();
   var l=document.getElementById('cj-ranking-list');
   if(arr.length===0){ l.innerHTML='<p style="color:var(--w50);text-align:center;">Cargá patrullas y puntajes para ver el ranking</p>'; }
   else {
     var scDePatrulla={}, patPorNombre={}; dataCj.patrullas.forEach(function(p){ scDePatrulla[p.nombre]=p.subcampo||''; patPorNombre[p.nombre]=p; });
     l.innerHTML = arr.map(function(r,i){
       var m=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
-      return '<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 14px;"><div style="font-size:20px;width:34px;text-align:center;">'+m+'</div><div style="flex:1;font-weight:800;font-size:16px;">'+iconoRemeraCj(patPorNombre[r.nombre]||r.nombre)+esc(r.nombre)+subcampoBadgeCj(scDePatrulla[r.nombre])+'</div><div style="color:var(--gold);font-weight:900;font-size:18px;">'+r.pts+'</div></div>';
+      return '<div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 14px;"><div style="font-size:20px;width:34px;text-align:center;">'+m+'</div><div style="flex:1;font-weight:800;font-size:16px;">'+iconoRemeraCj(patPorNombre[r.nombre]||r.nombre)+esc(r.nombre)+subcampoBadgeCj(scDePatrulla[r.nombre])+'</div></div>';
     }).join('');
   }
+  try{ renderEspecialesCj(); }catch(e){}
   // Premios "Virtud del Jornadista"
   var pl=document.getElementById('cj-premios-list');
   if(pl){
@@ -4093,6 +4119,176 @@ function renderRankingCj(){
           }).join('')+'</div>';
     }
   }
+}
+// ===== 🏆 PALMARÉS oficial CAMPAJOR XVI 2026 (decisión del plantel) =====
+var PALMARES_CJ = {
+  edicion:'CAMPAJOR XVI · 2026',
+  campeon:'Raza Guaraní', subcampeon:'Loritos',
+  fogon:[['🥇','Raza Guaraní'],['🥈','Jagua Tirika'],['🥉','Centinelas']],
+  individuales:[
+    ['✨ Mejor Espíritu Campajor','Osmar Giménez Aguirre «Lacraia» · Ñembotavy'],
+    ['🕊️ Mejor Espíritu Jornadista','Micaela Fleitas Villalba «Ansiedad» · Centinelas']
+  ],
+  lider:[['Santo Tomás','Julián Garay «Ginecólogo» · Los Mbore'],['San Juan','Diego López «Kachike» · Jagua Tirika'],['Santiago','Humberto Elías Cabral Arriola «Luz baja» · Comando'],['San Pedro','Pedro Ayala «Kesu Pire» · Jaguareté']],
+  destreza:'Raza Guaraní', persistencia:'Panteras',
+  comida:[['Santo Tomás','Los Mbore'],['San Juan','Panteras'],['Santiago','Loritos'],['San Pedro','Caperucitas']],
+  comidaCampajor:'Loritos · Santiago (verde)',
+  grito:[['Santo Tomás','Los Plagas'],['San Juan','Raza Guaraní'],['Santiago','Keperseguidos'],['San Pedro','Ñembotavy']],
+  gritoCampajor:'San Pedro (azul)',
+  altar:[['Santo Tomás','Capibaras'],['San Juan','Raza Guaraní'],['Santiago','Halcones'],['San Pedro','Caperucitas']],
+  pulcritud:[['Santo Tomás','Capibaras'],['San Juan','Panteras'],['Santiago','Halcones'],['San Pedro','Caperucitas']]
+};
+function renderPalmaresCj(){
+  var c=document.getElementById('cj-palmares'); if(!c) return;
+  var P=PALMARES_CJ;
+  function sub(arr){ return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px;">'+arr.map(function(r){ return '<div style="background:var(--navy,#0a0f28);border:1px solid var(--w20,rgba(255,255,255,.1));border-radius:8px;padding:6px 9px;"><div style="font-size:10.5px;color:var(--w50);text-transform:uppercase;letter-spacing:.4px;">'+esc(r[0])+'</div><div style="font-weight:800;font-size:13px;color:var(--white);">'+esc(r[1])+'</div></div>'; }).join('')+'</div>'; }
+  function fila(t,g){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--w20,rgba(255,255,255,.08));"><span style="color:var(--w80);font-size:13px;">'+t+'</span><span style="font-weight:800;color:var(--white);font-size:13px;text-align:right;">'+esc(g)+'</span></div>'; }
+  function bloque(tit){ return '<div style="font-size:11.5px;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 4px;">'+tit+'</div>'; }
+  var h='<div class="card" style="border:2px solid var(--gold);background:linear-gradient(160deg,var(--navy2,#0d143a),var(--navy,#0a0f28));">';
+  h+='<div style="text-align:center;padding:4px 0 10px;"><div style="font-size:12px;color:var(--gold);font-weight:700;letter-spacing:1px;">🏆 PALMARÉS · '+esc(P.edicion)+'</div>'
+    +'<div style="font-size:26px;font-weight:900;color:var(--gold);margin-top:8px;line-height:1.1;">🥇 CAMPEÓN</div>'
+    +'<div style="font-size:22px;font-weight:900;color:var(--white);margin-top:2px;">'+esc(P.campeon)+'</div>'
+    +'<div style="font-size:14px;color:var(--w80);margin-top:8px;">🥈 Sub-Campeón: <b style="color:var(--white);">'+esc(P.subcampeon)+'</b></div></div>';
+  h+=bloque('🔥 Noche de Fuego')+'<div style="display:flex;gap:8px;flex-wrap:wrap;">'+P.fogon.map(function(r){return '<div style="flex:1;min-width:120px;background:var(--navy);border:1px solid var(--w20);border-radius:8px;padding:7px;text-align:center;"><div style="font-size:18px;">'+r[0]+'</div><div style="font-weight:800;font-size:13px;">'+esc(r[1])+'</div></div>';}).join('')+'</div>';
+  h+=bloque('⭐ Individuales');
+  P.individuales.forEach(function(r){ h+=fila(r[0],r[1]); });
+  h+='<div style="font-size:12.5px;color:var(--w80);margin-top:8px;">👑 Mejor Líder de Patrulla · por subcampo</div>'+sub(P.lider);
+  h+=bloque('🎖️ Grupales');
+  h+=fila('🤸 Mejor Destreza y Agilidad',P.destreza);
+  h+=fila('💪 Premio a la Persistencia',P.persistencia);
+  h+='<div style="font-size:12.5px;color:var(--w80);margin-top:10px;">🍳 Mejor Comida · por subcampo</div>'+sub(P.comida);
+  h+=fila('🍽️ Mejor Comida del Campajor',P.comidaCampajor);
+  h+='<div style="font-size:12.5px;color:var(--w80);margin-top:10px;">🎤 Mejor Grito · por subcampo</div>'+sub(P.grito);
+  h+=fila('📣 Mejor Grito del Campajor',P.gritoCampajor);
+  h+='<div style="font-size:12.5px;color:var(--w80);margin-top:10px;">⛪ Mejor Altar · por subcampo</div>'+sub(P.altar);
+  h+='<div style="font-size:12.5px;color:var(--w80);margin-top:10px;">🧹 Pulcritud · por subcampo</div>'+sub(P.pulcritud);
+  h+='</div>';
+  c.innerHTML=h;
+}
+// Tarjeta "🏅 Ganadores de especiales": por cada categoría especial muestra la patrulla
+// ganadora (menor pos; si no hay pos, mayor puntos). Se nutre de dataCj.puntajes.
+var ESPECIALES_CJ=[
+  {m:/^Mejor Sketch/i, t:'🎭 Mejor Sketch (Noche de Fuego)'},
+  {m:/^Mejor Canto/i, t:'🎤 Mejor Canto / Grito'},
+  {m:/^Mejor Comida/i, t:'🍳 Mejor Comida'},
+  {m:/^Mejor Altar/i, t:'⛪ Mejor Altar'},
+  {m:/destreza|agilidad/i, t:'🤸 Destreza y Agilidad'}
+];
+function renderEspecialesCj(){
+  var cont=document.getElementById('cj-especiales-list'); if(!cont) return;
+  if(typeof PALMARES_CJ!=='undefined' && PALMARES_CJ){ cont.innerHTML=''; return; } // el Palmarés oficial lo reemplaza
+  var pj=(dataCj.puntajes||[]);
+  var patMap={}; (dataCj.patrullas||[]).forEach(function(p){ patMap[p.nombre]=p; });
+  var filas=[];
+  ESPECIALES_CJ.forEach(function(e){
+    var items=pj.filter(function(x){ return e.m.test(x.juego||''); });
+    if(!items.length) return;
+    items.sort(function(a,b){ var pa=(a.pos!=null?a.pos:99), pb=(b.pos!=null?b.pos:99); if(pa!==pb) return pa-pb; return (Number(b.puntos)||0)-(Number(a.puntos)||0); });
+    var w=items[0];
+    filas.push('<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));">'
+      +'<div style="flex:1;font-size:13px;color:var(--w80);">'+e.t+'</div>'
+      +'<div style="font-weight:800;display:flex;align-items:center;gap:6px;">'+iconoRemeraCj(patMap[w.patrulla]||w.patrulla)+esc(w.patrulla.replace(/\s*\(.*\)/,''))+'</div></div>');
+  });
+  cont.innerHTML = filas.length ? '<div class="card" style="border:1px solid var(--gold-dim);"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">🏅 Ganadores de especiales</div>'+filas.join('')+'</div>' : '';
+}
+// ===== Informe completo del Campajor (Organización) — abre pestaña imprimible =====
+function generarInformeCj(){
+  var d=loadCj();
+  function _build(privado){
+    privado=privado||{};
+    var P=(typeof PALMARES_CJ!=='undefined')?PALMARES_CJ:null;
+    var pats=(d.patrullas||[]);
+    var comp=pats.filter(function(p){return p&&!/PLANTEL/i.test(p.nombre);});
+    var plPat=pats.filter(function(p){return p&&/PLANTEL/i.test(p.nombre);})[0];
+    var orden=[]; try{ orden=rankingOrdenCj(); }catch(e){}
+    var pos={}; orden.forEach(function(r,i){ pos[r.nombre]=i+1; });
+    var totInt=comp.reduce(function(a,p){return a+((p.integrantes||[]).length);},0);
+    var totVeh=0; comp.forEach(function(p){ var v=(privado[sanitizarClaveCj(p.nombre)]||{}).vehiculos; if(Array.isArray(v)) totVeh+=v.length; });
+    var h=[];
+    h.push('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe CAMPAJOR XVI 2026</title><style>'+
+      'body{font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;max-width:900px;margin:0 auto;padding:24px;line-height:1.45;}'+
+      'h1{color:#0a2b6b;text-align:center;margin:0 0 2px;font-size:24px;}.sub{text-align:center;color:#555;margin:0 0 18px;font-size:12.5px;}'+
+      'h2{color:#8b2e3f;border-bottom:2px solid #9a7b10;padding-bottom:3px;margin:22px 0 8px;font-size:16px;}h3{color:#0a2b6b;margin:12px 0 4px;font-size:13.5px;}'+
+      'table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:12px;}th,td{border:1px solid #cfcfcf;padding:4px 7px;text-align:left;vertical-align:top;}th{background:#eef1f7;color:#0a2b6b;}'+
+      '.tag{display:inline-block;background:#eef1f7;border:1px solid #cfcfcf;border-radius:4px;padding:1px 6px;font-size:11px;margin:1px;}'+
+      '.camp{text-align:center;border:2px solid #9a7b10;border-radius:8px;padding:10px;margin:8px 0;}.camp .big{font-size:22px;font-weight:bold;color:#0a2b6b;}'+
+      '.noprint{text-align:center;margin:14px 0;}.btnp{background:#0a2b6b;color:#fff;border:none;padding:9px 18px;border-radius:6px;font-size:14px;cursor:pointer;}'+
+      '@page{size:A4;margin:16mm 14mm;}'+
+      '@media print{.noprint{display:none;}body{padding:0;margin:0;max-width:none;}'+
+      'h1{break-after:avoid;page-break-after:avoid;}h2{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;}h3{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;}'+
+      'tr{break-inside:avoid;page-break-inside:avoid;}thead{display:table-header-group;}'+
+      '.blk{break-inside:avoid;page-break-inside:avoid;}.keep{break-inside:avoid;page-break-inside:avoid;}}'+
+      '</style></head><body>');
+    h.push('<div class="noprint"><button class="btnp" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div>');
+    h.push('<h1>INFORME · CAMPAJOR XVI 2026</h1>');
+    h.push('<p class="sub">Sábado 17 y Domingo 18 de octubre de 2026 · Reserva Natural Tati Yupi (Itaipú) · Movimiento M.J.J.S.XX.<br>Generado el '+esc(new Date().toLocaleString('es-PY'))+'</p>');
+    h.push('<h2>1. Resumen general</h2><table>');
+    h.push('<tr><th>Patrullas</th><td>'+comp.length+'</td><th>Integrantes (patrullas)</th><td>'+totInt+'</td></tr>');
+    h.push('<tr><th>Plantel de integración</th><td>'+((d.plantel||[]).length)+'</td><th>Vehículos de patrullas</th><td>'+totVeh+'</td></tr></table>');
+    if(P){
+      h.push('<h2>2. Palmarés oficial</h2>');
+      h.push('<div class="camp"><div>CAMPEÓN DEL CAMPAJOR</div><div class="big">'+esc(P.campeon)+'</div><div>Sub-Campeón: <b>'+esc(P.subcampeon)+'</b></div></div>');
+      h.push('<h3>Noche de Fuego</h3><p>'+P.fogon.map(function(r){return esc(r[0])+' '+esc(r[1]);}).join(' &nbsp;·&nbsp; ')+'</p>');
+      h.push('<h3>Individuales</h3><table>');
+      P.individuales.forEach(function(r){ h.push('<tr><th>'+esc(r[0].replace(/^\S+\s/,''))+'</th><td>'+esc(r[1])+'</td></tr>'); });
+      h.push('<tr><th>Mejor Líder · por subcampo</th><td>'+P.lider.map(function(r){return '<b>'+esc(r[0])+':</b> '+esc(r[1].replace(/\n/g,' '));}).join('<br>')+'</td></tr></table>');
+      h.push('<h3>Grupales</h3><table>');
+      h.push('<tr><th>Mejor Destreza y Agilidad</th><td>'+esc(P.destreza)+'</td></tr><tr><th>Premio a la Persistencia</th><td>'+esc(P.persistencia)+'</td></tr>');
+      function scrow(lbl,arr){ h.push('<tr><th>'+lbl+'</th><td>'+arr.map(function(r){return '<span class="tag">'+esc(r[0])+': <b>'+esc(r[1])+'</b></span>';}).join(' ')+'</td></tr>'); }
+      scrow('Mejor Comida · subcampo',P.comida);
+      h.push('<tr><th>Mejor Comida del Campajor</th><td>'+esc(P.comidaCampajor)+'</td></tr>');
+      scrow('Mejor Grito · subcampo',P.grito);
+      h.push('<tr><th>Mejor Grito del Campajor</th><td>'+esc(P.gritoCampajor)+'</td></tr>');
+      scrow('Mejor Altar · subcampo',P.altar);
+      scrow('Pulcritud · subcampo',P.pulcritud);
+      h.push('</table>');
+    }
+    if(orden.length){
+      var scDe={}; comp.forEach(function(p){ scDe[p.nombre]=p.subcampo||''; });
+      h.push('<h2>3. Ranking general</h2><table><tr><th>Puesto</th><th>Patrulla</th><th>Subcampo</th></tr>');
+      orden.forEach(function(r,i){ h.push('<tr><td>'+(i+1)+'°</td><td>'+esc(r.nombre.replace(/\s*\(.*\)/,''))+'</td><td>'+esc(scDe[r.nombre]||'')+'</td></tr>'); });
+      h.push('</table>');
+    }
+    h.push('<h2>4. Cronograma</h2>');
+    function crono(tit,arr){ h.push('<h3>'+tit+'</h3><table><tr><th style="width:120px;">Hora</th><th>Actividad</th></tr>'); (arr||[]).forEach(function(r){ h.push('<tr><td>'+esc(r.hora)+'</td><td>'+esc(r.actividad)+'</td></tr>'); }); h.push('</table>'); }
+    crono('Sábado 17/10',d.cronoSab); crono('Domingo 18/10',d.cronoDom);
+    h.push('<h2>5. Postas</h2><table><tr><th>N°</th><th>Posta</th><th>Encargados</th><th>Oración / consigna</th></tr>');
+    (d.postas||[]).forEach(function(x){ h.push('<tr><td>'+esc(x.n)+'</td><td>'+esc(x.nombre)+'</td><td>'+esc(x.lider||'')+'</td><td>'+esc(x.consigna||x.ora||'')+'</td></tr>'); });
+    h.push('</table>');
+    h.push('<h2>6. Juegos</h2><table><tr><th>N°</th><th>Juego</th><th>Encargado</th><th>Virtud</th></tr>');
+    (d.juegos||[]).forEach(function(x){ h.push('<tr><td>'+esc(x.n)+'</td><td>'+esc(x.nombre)+'</td><td>'+esc(x.lider||'')+'</td><td>'+esc(x.vir||'')+'</td></tr>'); });
+    h.push('</table>');
+    if((d.fogonNumeros||[]).length){
+      h.push('<h2>7. Noche de Fuego — números artísticos</h2><table><tr><th>N°</th><th>Patrulla</th><th>Número</th><th>Puntos</th></tr>');
+      (d.fogonNumeros||[]).filter(Boolean).forEach(function(x){ h.push('<tr><td>'+esc(x.n)+'</td><td>'+esc(String(x.patrulla).replace(/\s*\(.*\)/,''))+'</td><td>'+esc(x.tema)+'</td><td>'+esc(x.puntos)+'</td></tr>'); });
+      h.push('</table>');
+    }
+    h.push('<h2>8. Patrullas (detalle)</h2>');
+    comp.forEach(function(p){
+      var pr=privado[sanitizarClaveCj(p.nombre)]||{}; var veh=Array.isArray(pr.vehiculos)?pr.vehiculos:[];
+      h.push('<div class="blk">');
+      h.push('<h3>'+esc(p.nombre)+(p.subcampo?' — '+esc(p.subcampo):'')+(pos[p.nombre]?' — Puesto '+pos[p.nombre]+'°':'')+'</h3>');
+      h.push('<p style="margin:2px 0;font-size:12px;">Jefe: <b>'+esc(p.jefe||'—')+'</b>'+(pr.gmailLider?' · '+esc(pr.gmailLider):'')+' · Integrantes: '+((p.integrantes||[]).length)+'</p>');
+      if((p.integrantes||[]).length){ h.push('<table><tr><th style="width:26px;">#</th><th>Integrante</th></tr>'); (p.integrantes||[]).forEach(function(it,ii){ h.push('<tr><td>'+(ii+1)+'</td><td>'+esc(it)+'</td></tr>'); }); h.push('</table>'); }
+      if(veh.length){ h.push('<p style="margin:2px 0 10px;font-size:12px;">🚗 Vehículos: '+veh.map(function(v){return '<span class="tag">'+esc(v)+'</span>';}).join(' ')+'</p>'); }
+      h.push('</div>');
+    });
+    if((d.plantel||[]).length){
+      h.push('<h2>9. Plantel de integración — cargos</h2>');
+      var grupos={}; (d.plantel||[]).forEach(function(m){ var g=m.grupo||'Plantel'; (grupos[g]=grupos[g]||[]).push(m); });
+      Object.keys(grupos).forEach(function(g){ h.push('<div class="blk"><h3>'+esc(g)+'</h3><table><tr><th>Nombre</th><th>Cargo</th></tr>'); grupos[g].forEach(function(m){ h.push('<tr><td>'+esc(m.nombre)+'</td><td>'+esc(m.cargo||'')+'</td></tr>'); }); h.push('</table></div>'); });
+      var pv=plPat?((privado[sanitizarClaveCj(plPat.nombre)]||{}).vehiculos):null;
+      if(Array.isArray(pv)&&pv.length){ h.push('<p style="font-size:12px;">🚗 Vehículos del plantel ('+pv.length+'): '+pv.map(function(v){return '<span class="tag">'+esc(v)+'</span>';}).join(' ')+'</p>'); }
+    }
+    h.push('<div class="noprint" style="margin-top:20px;"><button class="btnp" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div></body></html>');
+    var w=window.open('','_blank');
+    if(!w){ toast('Permití las ventanas emergentes para ver el informe'); return; }
+    w.document.open(); w.document.write(h.join('')); w.document.close();
+  }
+  try{
+    if(typeof privadoCjRef!=='undefined' && privadoCjRef){ var pr=privadoCjRef.once('value', function(s){ _build(s.val()||{}); }, function(){ _build({}); }); if(pr&&pr.catch) pr.catch(function(){}); }
+    else _build({});
+  }catch(e){ _build({}); }
 }
 function setSubcampoCj(i,v){ if(!isAdmin())return; dataCj=loadCj(); if(dataCj.patrullas[i]){ dataCj.patrullas[i].subcampo=v; saveCj(dataCj); renderPatrullasCj(); renderRankingCj(); toast(v?('Subcampo: '+v):'Subcampo quitado'); } }
 function addPremioCj(){
@@ -4458,7 +4654,7 @@ function puntajeYPosicionCj(nombre){
   if(!oficial) return null;
   var totals={}; (dataCj.patrullas||[]).forEach(function(x){ totals[x.nombre]=0; });
   (dataCj.puntajes||[]).forEach(function(x){ if(totals[x.patrulla]===undefined) totals[x.patrulla]=0; totals[x.patrulla]+=Number(x.puntos)||0; });
-  var arr=Object.keys(totals).map(function(k){return {nombre:k,pts:totals[k]};}).sort(function(a,b){return b.pts-a.pts;});
+  var arr=rankingOrdenCj();
   var pos=-1; for(var i=0;i<arr.length;i++){ if(arr[i].nombre===nombre){pos=i+1;break;} }
   return { oficial:oficial, puntaje:totals[nombre]||0, posicion:pos, total:arr.length };
 }
@@ -4475,9 +4671,9 @@ function renderMiPatrullaCj(){
   }).join('');
   var pyp = puntajeYPosicionCj(p.nombre);
   var puntajeHtml = pyp
-    ? '<div class="card" style="border-left:3px solid var(--gold);margin-top:10px;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">🏆 Tu puntaje</div>'
-      + '<div style="display:flex;align-items:baseline;gap:14px;"><span style="font-size:26px;font-weight:900;color:var(--gold);">'+pyp.puntaje+'</span><span style="color:var(--w50);font-size:13px;">puesto '+pyp.posicion+' de '+pyp.total+'</span></div></div>'
-    : '<div class="card" style="border-left:3px solid var(--w30);margin-top:10px;"><p style="color:var(--w50);font-size:12.5px;margin:0;">Todavía no tenés puntaje — aparece apenas el staff confirme tu patrulla y cargue el primer juego.</p></div>';
+    ? '<div class="card" style="border-left:3px solid var(--gold);margin-top:10px;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">🏆 Tu puesto</div>'
+      + '<div style="display:flex;align-items:baseline;gap:14px;"><span style="font-size:26px;font-weight:900;color:var(--gold);">'+pyp.posicion+'°</span><span style="color:var(--w50);font-size:13px;">de '+pyp.total+' patrullas</span></div></div>'
+    : '<div class="card" style="border-left:3px solid var(--w30);margin-top:10px;"><p style="color:var(--w50);font-size:12.5px;margin:0;">Todavía no tenés puesto — aparece apenas el staff confirme tu patrulla y cargue el primer juego.</p></div>';
   var fotosHtml = '';
   if(pyp && pyp.oficial){
     var ofInteg = pyp.oficial.integrantes||[], fotos = pyp.oficial.fotosFamiliares||[];
