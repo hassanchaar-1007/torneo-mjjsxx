@@ -963,6 +963,38 @@ arrancó la edición **2027 (J53)**. Todo esto se hizo desde una PC nueva (usuar
     molesta en el archivo; pero en vivo el Inicio del torneo muestra info 2026 hasta actualizarla.
 - **Total: 15 nodos RTDB** (se sumó `torneo_ediciones`). sw subió a **v3.75**.
 
+### Etapa 28 — Sesión del 16/12/2026, noche (Coordinación del Plantel fuera de los eventos + plan de trabajo J53)
+- **Decisión de arquitectura del usuario**: las pestañas de **coordinación** (📨 Llamados y
+  📊 Seguimiento) NO deben vivir adentro de CAMPAJOR — "CAMPAJOR y el Torneo son los eventos
+  (lo que va a pasar); Llamados/Seguimiento son el trabajo del **plantel**, que organiza antes y
+  por encima de un evento". Lo que ya estaba en CAMPAJOR (Staff, Organización, Reglamento, su
+  propia Finanzas) **queda adentro de CAMPAJOR**.
+- **Nueva "Coordinación del Plantel"** a nivel movimiento: **botón fijo "🧭 Coordinación" en el
+  header** (`#plantelBtn`, solo admin/secretariado — lo controla `updateUserBadge` vía
+  `puedeVerSeguimiento()`) que abre su **propia barra** `#navTabsPlantel`. Funciones nuevas
+  `abrirPlantel()` (sale de cualquier edición archivada, oculta las barras de eventos, muestra la
+  del plantel) y `showPlantel(name)` (activa `page-cj-llamados`/`page-cj-seguimiento` —las mismas
+  `.page` de siempre, solo se accede desde otro lado— y marca el botón `data-pl`). Llamados sigue
+  **admin-only**; Seguimiento **admin+secretariado**. Se quitaron los botones `navCjLlamados`/
+  `navCjSeguimiento` de `#navTabsCampajor`. `volverAJornadas`/`abrirEvento` ocultan
+  `#navTabsPlantel` al cambiar de vista.
+- **Plan de trabajo J53 sembrado** en `campajor_seguimiento.tareas` (25 tareas en 10 etapas:
+  Convocatoria y Plantel · Sede y Logística · Espiritualidad · Postas y Juegos · Noche de Fuego ·
+  Cocina · Inscripción de Patrullas · Finanzas · Comunicación/App · Cierre), todas en estado
+  **"a iniciar"**, responsables por etapa (Coordinadores/Apoyo/jefes), fechas vacías (se completan
+  cuando esté la fecha del CAMPAJOR 2027). Base editable desde el módulo (agregar/editar/estado/
+  quitar). Se verificó que no pisara tareas existentes (había 0).
+- sw subió a **v3.76**.
+- **Pendiente pedido por el usuario (siguiente paso) — Finanzas jerárquica**: una **Finanzas
+  General (padre)** a nivel plantel (en la barra de Coordinación, botón `navPlFinanzas` ya
+  maquetado pero **oculto hasta construirlo**) que **reparte fondos a cada evento**; dentro de
+  Torneo (nueva) y de CAMPAJOR (ya existe `campajor_finanzas`) cada uno **desglosa** lo que el
+  padre le asignó. El padre es el de afuera; los hijos van adentro de cada evento, vinculados.
+- **Otros pendientes del usuario (para más adelante, misma línea)**: (1) llevar el "espíritu"
+  visual del CAMPAJOR al Torneo para que se vean uniformes (hoy se ven muy distintos); (2)
+  **cambiar el lema "En busca del Tesoro"** este año — buscar alternativas para innovar siguiendo
+  la misma línea (lo definirá el plantel).
+
 ---
 
 ## 3. Cuentas y accesos (CRÍTICO para trabajar desde otra máquina)
