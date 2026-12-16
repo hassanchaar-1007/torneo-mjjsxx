@@ -866,6 +866,67 @@ Eventos actuales:
   vehículos y correo del líder si el que lo abre tiene permiso: **no difundirlo tal cual**.
 - "Fogón" pasó a llamarse **"Noche de Fuego"** en los títulos principales.
 
+### Etapa 26 — Sesión del 16/12/2026 (arranque J53/2027: ediciones archivadas + Llamados + Secretariado)
+Contexto: Hassan y su esposa **Alma Ovelar** fueron electos **coordinadores del Plantel
+Integración J53** (apoyo: **Hugo Villalba + Laura Duarte**). El CAMPAJOR 2026 ya pasó; se
+arrancó la edición **2027 (J53)**. Todo esto se hizo desde una PC nueva (usuario LENOVO).
+
+- **Sistema de ediciones (archivo del 2026 + selector en la portada):**
+  - El `anio` de CAMPAJOR en `EVENTOS` pasó a **'2027'**. Registro nuevo `EDICIONES_CJ`
+    (`[{anio,nombre,campeon}]`) + ref `edicionesCjRef` = `campajor_ediciones` (lectura pública).
+  - Globals `_edicionArchivada` (null=edición actual; '2026'=viendo archivo) y `_dataArchivo`.
+    Guards en `isAdmin()`/`loadCj()`/`saveCj()`/`setupCampajorSync()`: en modo archivo es
+    **solo lectura** (no se puede editar ni pisar la edición vieja).
+  - Portada: la edición actual arriba + desplegable **"📅 Ediciones anteriores"**
+    (`toggleEdicionesAnteriores`, `abrirEdicionArchivada(anio)`, `volverAEdicionActual()`,
+    banner inferior `renderBannerArchivoCj`). El 2026 se ve completo (patrullas + palmarés) en
+    solo lectura.
+  - **Palmarés por edición:** `renderPalmaresCj()` ahora lee `dataCj.palmares` (antes el
+    hardcodeado `PALMARES_CJ`). `PALMARES_CJ` quedó como semilla histórica; su contenido se
+    copió a `campajor_ediciones/2026/palmares` (vía Admin SDK) para que el archivo lo muestre.
+    La edición 2027 arranca **sin** `palmares` (todavía no se jugó) → el Ranking no muestra palmarés.
+  - **Reset del 2026 → 2027** (Admin SDK, backup completo `C:\JORNADAS\backups\...FULL...json`
+    + re-archivo completo del 2026 con su caja en `campajor_ediciones/2026`): en `campajor`
+    quedaron **vacíos** patrullas/puntajes/premios/fogonNumeros y se quitó `palmares`; se
+    **conservaron como base editable** postas/juegos/cronoSab/cronoDom/programa/plantel(J52)/
+    gritoPlantel/planDiaBorrador. `campajor_finanzas` → **0** (la caja 2026 quedó en el archivo
+    + backup). **Decisión del usuario: CONSERVAR** los datos sensibles 2026
+    (`campajor_inscripciones` PINs + `campajor_privado` cédulas) — NO se limpiaron.
+- **Cartitas del llamado** (entregable aparte, NO en la app): `.docx` generado con python-docx
+  (`C:\Users\LENOVO\Downloads\Cartitas Llamado Plantel Integracion J53.docx`) — 18 cartas (1 por
+  hoja, logo + nombre + rol), parejas en plural, saludo por género. Modelo original:
+  `Downloads\LLAMADO integrantes PRW.docx` ("Plantel de Revista y Web" → "Plantel Integración").
+- **Pestaña 📨 Llamados** (`#page-cj-llamados`, nav `navCjLlamados`, **SOLO admin — sigilo**):
+  coordinadores, apoyo e integrantes a llamar con estado ✅ Aceptó / ⏳ Pendiente / ❌ No,
+  guitarristas resaltados y parejas. Nodo nuevo **`campajor_llamados`** (con teléfonos — SOLO
+  admin, igual que finanzas). Funciones `renderLlamadosCj`/`agregar/editar/quitar/setEstado/
+  toggleRol`. Datos reales cargados (18: 2 guitarristas, 2 parejas; teléfonos nunca en nodo público).
+- **Nivel de acceso "Secretariado" (SOLO LECTURA) + pestaña 📊 Seguimiento:**
+  - `_esSecretariado` cacheado en `onAuthStateChanged` (consulta `secretariado/<uid>` si el email
+    logueado no es admin ni staff-extra). `currentUser={type:'secretariado'}`, `isSecretariado()`,
+    `puedeVerSeguimiento()` (admin o secretariado). El admin crea accesos desde Staff ("📊 Accesos
+    de Secretariado", `crearAccesoSecreCj` con instancia secundaria para no desloguearse,
+    `renderAccesosSecreCj`/`quitarAccesoSecreCj`).
+  - Pestaña `#page-cj-seguimiento` (nav `navCjSeguimiento`, visible admin+secretariado): tablero
+    con 4 gráficos SVG a mano (`_donutCj`/`_barrasCj`): **avance de tareas**, **aceptación de
+    llamados**, **asistencia por persona**, **finanzas** (ingresos/egresos/saldo + gastado vs
+    presupuesto). Abajo: **Plan de trabajo** (tareas por etapa/responsable/fechas/estado:
+    entregado/curso/atrasado/iniciar) y **Reuniones + asistencia** (roster, tildar presentes,
+    botón "⬇️ Del llamado" para importar los que aceptaron). El secretariado ve todo en
+    **solo lectura** (sin formularios ni toggles).
+  - Nodo nuevo **`campajor_seguimiento`** (`{tareas,reuniones,roster,llamadosResumen}`, lectura
+    admin+secretariado, escritura admin). `llamadosResumen` = espejo **sin teléfonos** de
+    `campajor_llamados`, que `renderLlamadosCj` reescribe (`_syncLlamadosResumenSeg`) — así el
+    secretariado ve estados sin acceder al nodo con PII. `campajor_finanzas` pasó a lectura
+    admin+secretariado (no tiene PII). `campajor_llamados` **sigue admin-only** (teléfonos).
+  - Load/save `loadSeguimientoCj`/`saveSeguimientoCj` (patrón `.once()` como finanzas; `saveCj`
+    usa `.update()` para no pisar `llamadosResumen`).
+- **Reglas RTDB:** se publicaron (vía Admin SDK con el token de la service account, endpoint
+  `.settings/rules.json`) `campajor_ediciones` (lectura pública), `campajor_llamados` (admin-only),
+  `campajor_seguimiento` (admin+secretariado), `secretariado` (admin+secretariado), y se sumó
+  secretariado a la lectura de `campajor_finanzas`. **Total: 14 nodos.** Ver sección 6 actualizada.
+- sw subió a **v3.74**.
+
 ---
 
 ## 3. Cuentas y accesos (CRÍTICO para trabajar desde otra máquina)
@@ -1318,11 +1379,20 @@ en el repo, aunque estén gitignored — mejor no tentar al destino.
 
 ## 13. Estado actual y pendientes
 
-### 📍 Estado al 14/12/2026 (esto es lo vigente)
-- El **CAMPAJOR ya se hizo** (17-18/10/2026, Tati Yupi). Sitio en vivo: **sw v3.71**, con palmarés.
+### 📍 Estado al 16/12/2026 (esto es lo vigente)
+- **Arrancó la edición 2027 (J53).** El CAMPAJOR 2026 quedó archivado (`campajor_ediciones/2026`,
+  con palmarés + caja) y se ve en la portada vía "📅 Ediciones anteriores" (solo lectura). La
+  edición actual (`campajor`) arranca **vacía de patrullas/puntajes/palmarés**, con postas/juegos/
+  cronograma/programa/plantel(J52)/grito como **base editable**. Finanzas 2027 en 0.
+- **Nuevo nivel Secretariado** (solo lectura) con pestaña 📊 Seguimiento (tablero + plan de
+  trabajo + reuniones/asistencia) y pestaña 📨 Llamados (admin). Ver Etapa 26. sw en **v3.74**.
+- Coordinadores J53: **Hassan + Alma Ovelar**; apoyo **Hugo Villalba + Laura Duarte**.
 - Antes de deployar, comparar la versión de `sw.js` local con la del sitio en vivo: si la local es
   menor, falta traer trabajo de otra PC y el deploy haría retroceder el sitio.
-- Pendiente para 2027: runbook 9.7 (año, fechas, archivar datos) y sacar o reemplazar `PALMARES_CJ`.
+- Pendientes J53: cargar fecha real del CAMPAJOR 2027 (hoy "a confirmar"), armar el roster J53
+  real (editando el plantel J52 que quedó de base), e ir cargando tareas/reuniones del seguimiento.
+  Decisión abierta: si la puntuación del evento 2027 sigue el modelo "15 − posición" o el de
+  "ganador por cosa" (quedó en votación del grupo).
 
 > Lo que sigue en esta sección es **histórico, del 12/07/2026**.
 

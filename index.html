@@ -225,6 +225,8 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <button data-cj="funciones" id="navCjFunciones" onclick="showCj('funciones')" style="display:none;">🗂️ Staff</button>
     <button data-cj="organizacion" id="navCjOrganizacion" onclick="showCj('organizacion')" style="display:none;">🏗️ Organización</button>
     <button data-cj="finanzas" id="navCjFinanzas" onclick="showCj('finanzas')" style="display:none;">💰 Finanzas</button>
+    <button data-cj="llamados" id="navCjLlamados" onclick="showCj('llamados')" style="display:none;">📨 Llamados</button>
+    <button data-cj="seguimiento" id="navCjSeguimiento" onclick="showCj('seguimiento')" style="display:none;">📊 Seguimiento</button>
   </div>
   <div class="user-badge" id="userBadge" onclick="openLogin()">Entrar</div>
 </div>
@@ -775,6 +777,16 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
       <div id="cj-accesos-staff-list" style="margin-top:12px;"></div>
     </div>
 
+    <div class="card" id="cj-accesos-secre" style="display:none;border:1px solid var(--teal);">
+      <div style="font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:1px;">📊 Accesos de Secretariado · solo admin</div>
+      <p style="font-size:12px;color:var(--w50);margin-top:6px;">Creá un login de <b>solo lectura</b> para el secretariado: ve el tablero de seguimiento (tareas, reuniones, asistencia, finanzas y llamados) pero <b>no modifica nada</b>. Elegís vos el nombre y la contraseña.</p>
+      <div class="form-group" style="margin-top:10px;"><label>Nombre</label><input type="text" id="cj-secre-nombre" placeholder="Ej: Secretariado J53"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="cj-secre-email" placeholder="correo@ejemplo.com"></div>
+      <div class="form-group"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="cj-secre-pass" placeholder="••••••"></div>
+      <button class="btn btn-secondary btn-sm" onclick="crearAccesoSecreCj()">+ Crear acceso de secretariado</button>
+      <div id="cj-accesos-secre-list" style="margin-top:12px;"></div>
+    </div>
+
     <div class="card" style="border:1px dashed var(--w30);">
       <div style="font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:1px;">👑 Nuestro equipo · cada uno guarda una parte del Tesoro</div>
       <p style="font-size:13px;line-height:1.55;color:var(--w80);margin-top:8px;">Así como los 4 subcampos custodian su virtud, cada jefe del plantel custodia una parte del camino para que los jornadistas puedan vivir su encuentro con Jesús. Cada función de acá abajo tiene su propia virtud — la que mejor la describe. Esta es la primera vez que dejamos escritas estas funciones — se va completando entre todos, edición tras edición.</p>
@@ -1171,6 +1183,64 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
 </div>
 
+<!-- ═══ PAGE: LLAMADOS (plantel J53 · SOLO ADMIN · sigilo) ═══ -->
+<div class="page" id="page-cj-llamados">
+  <div class="section-page" style="max-width:1020px;">
+    <div class="section-title">📨 Llamados · Plantel Integración J53</div>
+    <p style="color:var(--w50);font-size:12.5px;margin-bottom:6px;">El llamado para formar parte del plantel. Solo vos y los accesos de staff admin ven esta pestaña.</p>
+    <p style="color:var(--gold);font-size:11.5px;font-style:italic;margin-bottom:14px;">«El Señor nos pide SIGILO, pues nuestro Dios está en lo secreto…» (Mt 6,6)</p>
+
+    <div id="cj-llam-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px;"></div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">⭐ Coordinadores</div>
+      <div id="cj-llam-coord"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">🤝 Apoyo</div>
+      <div id="cj-llam-apoyo"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📋 Integrantes a llamar</div>
+      <p style="font-size:11.5px;color:var(--w50);margin-bottom:10px;">Tildá el estado de cada llamado. 🎸 = guitarrista · 💑 = pareja.</p>
+      <div id="cj-llam-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">➕ Agregar al llamado</div>
+      <div class="form-group"><label>Nombre (si es pareja: «Juan y María»)</label><input type="text" id="cj-llam-nombre" placeholder="Nombre y apellido"></div>
+      <div class="form-group"><label>Teléfono(s)</label><input type="text" id="cj-llam-tel" placeholder="Ej: 0981-000000 // 0972-000000"></div>
+      <div class="form-group"><label>Rol</label><select id="cj-llam-rol"><option value="integrante">Integrante</option><option value="guitarrista">🎸 Guitarrista</option></select></div>
+      <div class="form-group"><label><input type="checkbox" id="cj-llam-pareja" style="width:auto;margin-right:6px;">Es una pareja (matrimonio)</label></div>
+      <div class="form-group"><label>Nota (jornada, 1ª vez, etc.)</label><input type="text" id="cj-llam-nota" placeholder="Ej: 1RA VEZ · J52"></div>
+      <button class="btn btn-primary btn-sm" onclick="agregarLlamadoCj()">+ Agregar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ PAGE: SEGUIMIENTO (tablero del secretariado · admin + secretariado solo-lectura) ═══ -->
+<div class="page" id="page-cj-seguimiento">
+  <div class="section-page" style="max-width:1120px;">
+    <div class="section-title">📊 Seguimiento · Plantel J53</div>
+    <p style="color:var(--w50);font-size:12.5px;margin-bottom:6px;">Tablero de avance del plantel: tareas, reuniones, asistencia, finanzas y llamados. <span id="cj-seg-sub" style="color:var(--teal);"></span></p>
+
+    <div id="cj-seg-dashboard" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:14px 0 20px;"></div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">📋 Plan de trabajo</div>
+      <div id="cj-seg-plan"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">🗓️ Reuniones y asistencia</div>
+      <div id="cj-seg-reuniones"></div>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ PAGE: INICIO ═══ -->
 <div class="page" id="page-inicio">
   <div class="hero">
@@ -1458,6 +1528,9 @@ var campajorRef = null; // nodo CAMPAJOR (patrullas/puntajes, sin PII: lectura p
 var inscCjRef = null;   // nodo campajor_inscripciones (PII protegida: cada registro solo se lee/edita conociendo su PIN; listado solo admin)
 var privadoCjRef = null; // nodo campajor_privado (cedulas por patrulla, SOLO admin lee/escribe - jamas publico)
 var finanzasCjRef = null; // nodo campajor_finanzas (ingresos/egresos/presupuesto, SOLO admin lee/escribe)
+var edicionesCjRef = null; // nodo campajor_ediciones (fotos congeladas de ediciones pasadas: lectura publica, escritura admin)
+var llamadosCjRef = null; // nodo campajor_llamados (llamado al plantel J53 con telefonos: SOLO admin - sigilo)
+var seguimientoCjRef = null; // nodo campajor_seguimiento (tareas/reuniones/asistencia/resumen llamados SIN PII: admin+secretariado leen, admin escribe)
 
 try {
   firebase.initializeApp(firebaseConfig);
@@ -1468,6 +1541,9 @@ try {
   inscCjRef = db.ref('campajor_inscripciones'); // inscripciones de patrullas (crear: cualquiera; leer/editar: solo con el PIN exacto)
   privadoCjRef = db.ref('campajor_privado'); // cedulas por patrulla (SOLO admin - requiere reglas RTDB publicadas)
   finanzasCjRef = db.ref('campajor_finanzas'); // ingresos/egresos/presupuesto (SOLO admin - requiere reglas RTDB publicadas)
+  edicionesCjRef = db.ref('campajor_ediciones'); // ediciones archivadas (lectura publica)
+  llamadosCjRef = db.ref('campajor_llamados'); // llamado al plantel J53 con telefonos (SOLO admin - requiere reglas RTDB publicadas)
+  seguimientoCjRef = db.ref('campajor_seguimiento'); // tareas/reuniones/asistencia + resumen de llamados sin PII (admin+secretariado leen)
   fbReady = firebaseConfig.apiKey !== 'PEGAR_AQUI';
 } catch(e) { console.log('Firebase no configurado, usando localStorage'); }
 
@@ -1488,7 +1564,13 @@ function unlockFunciones(){
 // Para sumar un evento nuevo: agregá un objeto aquí. tipo define qué secciones muestra.
 var EVENTOS = [
   { id:'torneo',   nombre:'Torneo de Integración', anio:'2026', tipo:'deportivo',  emoji:'🏆', desc:'Fútbol masculino/femenino, vóley y pádel', activo:true },
-  { id:'campajor', nombre:'CAMPAJOR',              anio:'2026', tipo:'campamento', emoji:'🏕️', desc:'Campamento de integración: patrullas, espíritu y aventura', activo:true }
+  { id:'campajor', nombre:'CAMPAJOR',              anio:'2027', tipo:'campamento', emoji:'🏕️', desc:'Campamento de integración: patrullas, espíritu y aventura', activo:true }
+];
+// Ediciones pasadas de CAMPAJOR (foto congelada en el nodo campajor_ediciones/<anio>, solo lectura).
+// Aparecen en la portada bajo "Ediciones anteriores ▾". Al cerrar una edición y arrancar la nueva,
+// se agrega acá la que se archivó (ver runbook 9.7 / Etapa 26).
+var EDICIONES_CJ = [
+  { anio:'2026', nombre:'CAMPAJOR XVI · 2026', campeon:'Raza Guaraní' }
 ];
 var currentEvento = null; // null = estás en la portada del movimiento (JORNADAS)
 function getEvento(id){ for(var i=0;i<EVENTOS.length;i++){ if(EVENTOS[i].id===id) return EVENTOS[i]; } return null; }
@@ -1648,6 +1730,7 @@ function buildPublic(d) {
   };
 }
 var _esStaffExtra = false; // true si el usuario logueado no es ADMIN_EMAIL pero figura en admins/<uid> (ver Etapa 15)
+var _esSecretariado = false; // true si el usuario logueado figura en secretariado/<uid> (acceso SOLO LECTURA de seguimiento)
 function isFbAdmin() {
   return fbReady && firebase.auth && firebase.auth().currentUser && (firebase.auth().currentUser.email === ADMIN_EMAIL || _esStaffExtra);
 }
@@ -1767,7 +1850,7 @@ function startFrasesCampajor() {
 function renderJornadasLanding() {
   var el = document.getElementById('eventos-list');
   if (!el) return;
-  el.innerHTML = EVENTOS.filter(function(e){ return e.activo; }).map(function(ev){
+  var eventosHtml = EVENTOS.filter(function(e){ return e.activo; }).map(function(ev){
     return '<div class="card" style="cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px;" onclick="abrirEvento(\'' + ev.id + '\')">'
       + '<div style="font-size:34px;">' + ev.emoji + '</div>'
       + '<div style="flex:1;"><div style="font-size:18px;font-weight:800;color:var(--white);">' + esc(ev.nombre) + ' <span style="color:var(--w50);font-size:14px;font-weight:600;">' + esc(ev.anio || '') + '</span></div>'
@@ -1775,6 +1858,72 @@ function renderJornadasLanding() {
       + '<div style="color:var(--neon);font-size:24px;">›</div>'
       + '</div>';
   }).join('');
+  // "Ediciones anteriores" — desplegable con las ediciones archivadas de CAMPAJOR (solo lectura)
+  var edicionesHtml = '';
+  if (EDICIONES_CJ && EDICIONES_CJ.length) {
+    edicionesHtml = '<div style="margin-top:16px;">'
+      + '<div onclick="toggleEdicionesAnteriores()" style="cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 14px;color:var(--w80);font-size:13.5px;font-weight:700;border:1px dashed var(--w30);border-radius:10px;">'
+      + '<span>📅 Ediciones anteriores</span>'
+      + '<span id="edic-caret" style="margin-left:auto;color:var(--neon);font-size:16px;">▾</span></div>'
+      + '<div id="edic-list" style="display:none;margin-top:6px;">'
+      + EDICIONES_CJ.map(function(e){
+          return '<div class="card" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 14px;margin-top:6px;" onclick="abrirEdicionArchivada(\'' + esc(e.anio) + '\')">'
+            + '<div style="font-size:26px;">🏕️</div>'
+            + '<div style="flex:1;"><div style="font-weight:800;color:var(--white);">' + esc(e.nombre) + '</div>'
+            + '<div style="font-size:12px;color:var(--w50);margin-top:2px;">🏆 Campeón: ' + esc(e.campeon) + ' · solo lectura</div></div>'
+            + '<div style="color:var(--gold);font-size:22px;">›</div></div>';
+        }).join('')
+      + '</div></div>';
+  }
+  el.innerHTML = eventosHtml + edicionesHtml;
+}
+function toggleEdicionesAnteriores(){
+  var l = document.getElementById('edic-list'), c = document.getElementById('edic-caret');
+  if (!l) return;
+  var abrir = (l.style.display === 'none' || !l.style.display);
+  l.style.display = abrir ? 'block' : 'none';
+  if (c) c.textContent = abrir ? '▴' : '▾';
+}
+// Abrir una edición PASADA en solo lectura (lee la foto congelada de campajor_ediciones/<anio>)
+function abrirEdicionArchivada(anio){
+  if (!fbReady || !edicionesCjRef) { toast('No se puede abrir el archivo ahora'); return; }
+  toast('Cargando edición ' + anio + '…');
+  var pr = edicionesCjRef.child(anio).once('value', function(snap){
+    var v = snap.val();
+    if (!v) { toast('No hay datos archivados de ' + anio); return; }
+    _edicionArchivada = anio;
+    _dataArchivo = normCj(v);
+    dataCj = _dataArchivo; // que todos los render (widget inicio incluido) lean el archivo
+    currentEvento = 'campajor';
+    document.getElementById('navTabs').style.display = 'none';
+    document.getElementById('navTabsCampajor').style.display = 'flex';
+    var ec = document.getElementById('anio-campajor'); if (ec) ec.textContent = anio;
+    renderBannerArchivoCj();
+    _inscriptosIdx = 0;
+    showCj('ranking'); // arranca en el Ranking para ver el palmarés de esa edición
+    window.scrollTo(0, 0);
+  }, function(err){ toast('No se pudo leer el archivo (' + ((err && err.code) || 'error') + ')'); });
+  if (pr && pr.catch) pr.catch(function(){});
+}
+// Volver de una edición archivada a la edición ACTUAL (en vivo)
+function volverAEdicionActual(){
+  _edicionArchivada = null;
+  _dataArchivo = null;
+  var ec = document.getElementById('anio-campajor');
+  if (ec) { var c = getEvento('campajor'); ec.textContent = (c && c.anio) || ''; }
+  dataCj = loadCj();
+  var b = document.getElementById('cj-archivo-banner'); if (b) b.parentNode.removeChild(b);
+  document.body.style.paddingBottom = '';
+  volverAJornadas();
+}
+// Barra fija abajo avisando que estás en una edición archivada (solo lectura)
+function renderBannerArchivoCj(){
+  var b = document.getElementById('cj-archivo-banner');
+  if (!b) { b = document.createElement('div'); b.id = 'cj-archivo-banner'; document.body.appendChild(b); }
+  b.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--gold,#ffc828);color:#1a1a1a;font-weight:800;font-size:13px;text-align:center;padding:9px 12px;box-shadow:0 -2px 10px rgba(0,0,0,.35);';
+  b.innerHTML = '📅 Estás viendo <b>CAMPAJOR ' + esc(_edicionArchivada) + '</b> — edición archivada (solo lectura) · '
+    + '<span style="text-decoration:underline;cursor:pointer;" onclick="volverAEdicionActual()">Volver a la edición actual ›</span>';
+  document.body.style.paddingBottom = '48px';
 }
 function volverAJornadas() {
   currentEvento = null;
@@ -1787,6 +1936,14 @@ function volverAJornadas() {
   window.scrollTo(0, 0);
 }
 function abrirEvento(id) {
+  // salir de cualquier edición archivada que se estuviera viendo (volver a datos en vivo)
+  if (_edicionArchivada) {
+    _edicionArchivada = null; _dataArchivo = null;
+    var _b = document.getElementById('cj-archivo-banner'); if (_b) _b.parentNode.removeChild(_b);
+    document.body.style.paddingBottom = '';
+    var _ec = document.getElementById('anio-campajor'); var _c = getEvento('campajor'); if (_ec && _c) _ec.textContent = _c.anio || '';
+    dataCj = loadCj();
+  }
   currentEvento = id;
   if (id === 'torneo') {
     document.getElementById('navTabs').style.display = 'flex';
@@ -1897,21 +2054,27 @@ if (fbReady && typeof firebase !== 'undefined' && firebase.auth) {
       try { renderPatrullasCj(); renderRankingCj(); } catch(e){}  // refrescar campajor (mostrar/ocultar formularios de admin)
     }
     if (user && user.email === ADMIN_EMAIL) {
-      _esStaffExtra = false;
+      _esStaffExtra = false; _esSecretariado = false;
       currentUser = { type: 'admin' };
       terminarAuthUpdate();
     } else if (user) {
-      // Podria ser un acceso de staff extra (Etapa 15) - se confirma consultando admins/<uid>.
+      // Podria ser un acceso de staff extra (Etapa 15, admins/<uid>) o un acceso de
+      // secretariado (SOLO LECTURA, secretariado/<uid>). Se confirma consultando ambos.
       db.ref('admins/'+user.uid).once('value', function(snap){
         var v = snap.val();
         _esStaffExtra = !!v;
-        if (v) { currentUser = { type: 'admin', nombreStaff: v.nombre }; }
-        else if (currentUser && currentUser.type === 'admin') { currentUser = null; }
-        terminarAuthUpdate();
-      }, function(){ _esStaffExtra = false; if (currentUser && currentUser.type === 'admin') currentUser = null; terminarAuthUpdate(); });
+        if (v) { _esSecretariado = false; currentUser = { type: 'admin', nombreStaff: v.nombre }; terminarAuthUpdate(); return; }
+        db.ref('secretariado/'+user.uid).once('value', function(s2){
+          var w = s2.val();
+          _esSecretariado = !!w;
+          if (w) { currentUser = { type: 'secretariado', nombreStaff: w.nombre }; }
+          else if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) { currentUser = null; }
+          terminarAuthUpdate();
+        }, function(){ _esSecretariado = false; if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) currentUser = null; terminarAuthUpdate(); });
+      }, function(){ _esStaffExtra = false; _esSecretariado = false; if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) currentUser = null; terminarAuthUpdate(); });
     } else {
-      _esStaffExtra = false;
-      if (currentUser && currentUser.type === 'admin') currentUser = null;
+      _esStaffExtra = false; _esSecretariado = false;
+      if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) currentUser = null;
       terminarAuthUpdate();
     }
   });
@@ -1921,6 +2084,7 @@ function updateUserBadge() {
   var b = document.getElementById('userBadge');
   if (!currentUser) { b.textContent = 'Entrar'; b.style.borderColor = 'var(--neon-dim)'; b.style.color = 'var(--neon)'; }
   else if (currentUser.type === 'admin') { b.textContent = '🔑 ' + (currentUser.nombreStaff || 'Admin'); b.style.borderColor = 'var(--gold)'; b.style.color = 'var(--gold)'; }
+  else if (currentUser.type === 'secretariado') { b.textContent = '📊 ' + (currentUser.nombreStaff || 'Secretariado'); b.style.borderColor = 'var(--teal)'; b.style.color = 'var(--teal)'; }
   else if (currentUser.type === 'patrulla') { b.textContent = '🚩 ' + currentUser.patrulla.nombre; b.style.borderColor = 'var(--neon)'; b.style.color = 'var(--neon)'; }
   else { b.textContent = '👤 ' + currentUser.team.nombre; b.style.borderColor = 'var(--teal)'; b.style.color = 'var(--teal)'; }
   var fBtn = document.getElementById('navCjFunciones');
@@ -1946,8 +2110,23 @@ function updateUserBadge() {
     finBtn.style.display = isAdmin() ? '' : 'none';
     if (!isAdmin() && finBtn.classList.contains('active')) showCj('reglamento');
   }
+  // Llamados: SOLO admin (sigilo - telefonos y estado del llamado al plantel J53).
+  var llamBtn = document.getElementById('navCjLlamados');
+  if (llamBtn) {
+    llamBtn.style.display = isAdmin() ? '' : 'none';
+    if (!isAdmin() && llamBtn.classList.contains('active')) showCj('reglamento');
+  }
+  // Seguimiento: admin (edita) y secretariado (solo lectura).
+  var segBtn = document.getElementById('navCjSeguimiento');
+  if (segBtn) {
+    segBtn.style.display = puedeVerSeguimiento() ? '' : 'none';
+    if (!puedeVerSeguimiento() && segBtn.classList.contains('active')) showCj('reglamento');
+  }
 }
-function isAdmin() { return currentUser && currentUser.type === 'admin'; }
+function isAdmin() { return !_edicionArchivada && currentUser && currentUser.type === 'admin'; }
+function isSecretariado() { return !_edicionArchivada && currentUser && currentUser.type === 'secretariado'; }
+// puede VER el seguimiento (tablero + modulos): admin o secretariado. Editar: solo admin.
+function puedeVerSeguimiento() { return isAdmin() || isSecretariado(); }
 
 // PW MODAL
 var pwCallback = null;
@@ -2879,6 +3058,10 @@ function removeCampeon(anio) {
 // ═══════════════════ EVENTO CAMPAJOR ═══════════════════
 var STORE_KEY_CJ = 'campajor_mjjsxx';
 var fbMaxPatrullasCj = 0; // proteccion anti-perdida: nunca guardar menos patrullas que el maximo conocido
+// Modo "edición archivada": null = estás en la edición ACTUAL (en vivo, editable).
+// Un año (ej '2026') = estás viendo una edición pasada en SOLO LECTURA (desde campajor_ediciones/<anio>).
+var _edicionArchivada = null;
+var _dataArchivo = null; // dataCj de la edición archivada que se está viendo
 var CRONO_SAB_CJ = [
   ['06:30–11:00','Recepción y Postas (acreditación, banderines) — cada posta vive un tipo de oración'],
   ['11:00–13:00','Subcampos Santo Tomás (Perla·blanco), Santiago (Senda·verde), San Juan (Antorcha·rojo) y San Pedro (Red·azul): montar lugares + almuerzo'],
@@ -3088,7 +3271,7 @@ function normCj(d){
   });
   return d;
 }
-function loadCj(){ try{ var d=JSON.parse(localStorage.getItem(STORE_KEY_CJ)); if(d){ return normCj(d); } }catch(e){} return {patrullas:[],puntajes:[]}; }
+function loadCj(){ if(_edicionArchivada && _dataArchivo) return _dataArchivo; try{ var d=JSON.parse(localStorage.getItem(STORE_KEY_CJ)); if(d){ return normCj(d); } }catch(e){} return {patrullas:[],puntajes:[]}; }
 // Grito de guerra del PLANTEL de integración (distinto del grito por patrulla de "Mi patrulla"):
 // vive en la pestaña Staff, editable solo por admin, texto libre guardado en dataCj.gritoPlantel.
 function renderGritoPlantelCj(){
@@ -3415,6 +3598,67 @@ function quitarAccesoStaffCj(uid){
   if(!confirm('¿Quitar este acceso de staff? La persona ya no va a poder editar la app (su login sigue existiendo, pero sin permisos).')) return;
   db.ref('admins/'+uid).remove().then(function(){ renderAccesosStaffCj(); toast('Acceso quitado'); });
 }
+// ===== Accesos de Secretariado: logins de SOLO LECTURA (ven el tablero de seguimiento) =====
+// Mismo mecanismo que los de staff (instancia secundaria para no desloguear al admin), pero
+// escriben en secretariado/<uid> en vez de admins/<uid>: las reglas les dan LECTURA de
+// campajor_seguimiento y campajor_finanzas, nunca escritura en ningun lado.
+function crearAccesoSecreCj(){
+  if(!isAdmin() || !fbReady) return;
+  var nombre=document.getElementById('cj-secre-nombre').value.trim();
+  var email=document.getElementById('cj-secre-email').value.trim();
+  var pass=document.getElementById('cj-secre-pass').value;
+  if(!nombre){toast('Poné un nombre');return;}
+  if(!email){toast('Poné un email');return;}
+  if(!pass||pass.length<6){toast('La contraseña debe tener al menos 6 caracteres');return;}
+  var secApp;
+  try { secApp = firebase.initializeApp(firebaseConfig, 'secreAlt_'+Date.now()); }
+  catch(e){ toast('No se pudo iniciar la creación'); return; }
+  toast('Creando acceso de secretariado...');
+  secApp.auth().createUserWithEmailAndPassword(email, pass).then(function(cred){
+    var uid=cred.user.uid;
+    return db.ref('secretariado/'+uid).set({nombre:nombre, email:email}).then(function(){
+      return secApp.auth().signOut();
+    });
+  }).then(function(){
+    return secApp.delete();
+  }).then(function(){
+    toast('Acceso de secretariado creado ✅ (solo lectura) — compartile el email y la contraseña');
+    document.getElementById('cj-secre-nombre').value='';
+    document.getElementById('cj-secre-email').value='';
+    document.getElementById('cj-secre-pass').value='';
+    renderAccesosSecreCj();
+  }).catch(function(err){
+    try{ secApp.delete(); }catch(e){}
+    var msg = err && err.code==='auth/email-already-in-use' ? 'Ese email ya tiene una cuenta'
+      : (err && err.code==='auth/weak-password') ? 'Contraseña muy débil'
+      : (err && /permission_denied/i.test(err.message||'')) ? 'Faltan publicar las reglas de Firebase (nodo secretariado)'
+      : 'Error: '+((err&&err.message)||'no se pudo crear');
+    toast(msg);
+  });
+}
+function renderAccesosSecreCj(){
+  var box=document.getElementById('cj-accesos-secre'); if(!box) return;
+  box.style.display = isAdmin() ? 'block' : 'none';
+  if(!isAdmin()) return;
+  var list=document.getElementById('cj-accesos-secre-list');
+  if(!fbReady || !db){ list.innerHTML=''; return; }
+  var pr = db.ref('secretariado').once('value', function(snap){
+    var v=snap.val()||{}; var keys=Object.keys(v);
+    if(!keys.length){ list.innerHTML='<p style="color:var(--w50);font-size:12px;">Todavía no creaste accesos de secretariado.</p>'; return; }
+    list.innerHTML = '<div style="font-size:12px;color:var(--w50);margin-bottom:4px;">Accesos de secretariado</div>' + keys.map(function(uid){
+      var s=v[uid]||{};
+      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));"><div style="flex:1;"><b>'+esc(s.nombre||'(sin nombre)')+'</b><div style="font-size:11.5px;color:var(--w50);">'+esc(s.email||'')+'</div></div><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;font-size:12.5px;" onclick="quitarAccesoSecreCj(\''+uid+'\')">× Quitar</span></div>';
+    }).join('');
+  }, function(err){
+    list.innerHTML = '<p style="color:var(--danger,#ff5a5a);font-size:12px;">Error al leer los accesos de secretariado.</p>';
+  });
+  if(pr && pr.catch) pr.catch(function(){});
+}
+function quitarAccesoSecreCj(uid){
+  if(!isAdmin())return;
+  if(!confirm('¿Quitar este acceso de secretariado?')) return;
+  db.ref('secretariado/'+uid).remove().then(function(){ renderAccesosSecreCj(); toast('Acceso quitado'); });
+}
 // ===== Finanzas (campajor_finanzas): ingresos, egresos y presupuesto por categoria =====
 // Nodo admin-only aparte de campajor_finanzas (nunca dentro de dataCj/campajor, que es
 // de lectura publica) - montos de plata no van a un nodo publico. Sin sync en vivo: se lee
@@ -3553,6 +3797,7 @@ function quitarPresupuestoCj(idx){
   saveFinanzasCj(function(){ renderFinanzasCj(); toast('Quitado'); });
 }
 function saveCj(d, allowShrink){
+  if(_edicionArchivada){ toast('📅 Estás viendo una edición archivada (solo lectura)'); return; }
   try{ localStorage.setItem(STORE_KEY_CJ, JSON.stringify(d)); }catch(e){}
   if (fbReady && campajorRef && isFbAdmin()) {
     var count = (d.patrullas||[]).length;
@@ -3616,6 +3861,7 @@ try { renderInscriptosCj(); } catch(e){}
 function setupCampajorSync(){
   if (!fbReady || !campajorRef) return;
   campajorRef.on('value', function(snap){
+    if (_edicionArchivada) return; // viendo una edición archivada: no pisar la vista con los datos en vivo
     var v = snap.val();
     if (v) {
       dataCj = normCj(v);
@@ -3626,10 +3872,448 @@ function setupCampajorSync(){
   });
 }
 
+// ===== Llamados (campajor_llamados): llamado al plantel J53 - SOLO ADMIN (sigilo) =====
+// Nodo admin-only aparte: tiene telefonos y el estado de cada llamado (quien acepto/no),
+// nada de esto va al nodo publico campajor. Sin sync en vivo: .once() al entrar (como finanzas).
+var _dataLlam = null;
+function loadLlamadosCj(cb){
+  if(!fbReady || !llamadosCjRef){ cb({coordinadores:[], apoyo:[], integrantes:[]}); return; }
+  var pr = llamadosCjRef.once('value', function(snap){
+    var v = snap.val() || {};
+    _dataLlam = { coordinadores: v.coordinadores||[], apoyo: v.apoyo||[], integrantes: v.integrantes||[] };
+    cb(_dataLlam);
+  }, function(err){
+    var esPermiso = (err && err.code==='PERMISSION_DENIED') || /permission_denied/i.test((err&&err.message)||'');
+    cb(null, esPermiso?'permiso':'error');
+  });
+  if(pr && pr.catch) pr.catch(function(){});
+}
+function saveLlamadosCj(cb){
+  if(!isAdmin() || !fbReady || !llamadosCjRef || !_dataLlam) return;
+  llamadosCjRef.set(_dataLlam).then(function(){ if(cb) cb(); }).catch(function(){ toast('Error al guardar (revisar reglas de campajor_llamados)'); });
+}
+function renderLlamadosCj(){
+  if(!isAdmin()) return;
+  loadLlamadosCj(function(d, errType){
+    if(!d){
+      var msg = errType==='permiso'
+        ? 'Faltan publicar las reglas de Firebase (nodo <code>campajor_llamados</code>) — avisame y las publico.'
+        : 'Error al leer llamados.';
+      document.getElementById('cj-llam-resumen').innerHTML = '<p style="color:var(--danger,#ff5a5a);font-size:12px;grid-column:1/-1;">'+msg+'</p>';
+      document.getElementById('cj-llam-list').innerHTML=''; document.getElementById('cj-llam-coord').innerHTML=''; document.getElementById('cj-llam-apoyo').innerHTML='';
+      return;
+    }
+    _pintarResumenLlamCj(d);
+    _pintarEquipoLlamCj('coordinadores','cj-llam-coord');
+    _pintarEquipoLlamCj('apoyo','cj-llam-apoyo');
+    _pintarIntegrantesLlamCj(d);
+    _syncLlamadosResumenSeg(d); // actualiza el resumen SIN telefonos que ve el secretariado
+  });
+}
+// Espejo sanitizado (sin telefonos) de los llamados, para que el secretariado vea estados.
+function _syncLlamadosResumenSeg(dLlam){
+  if(!isAdmin() || !fbReady || !seguimientoCjRef || !dLlam) return;
+  var resumen=(dLlam.integrantes||[]).map(function(x){ return {nombre:x.nombre, rol:x.rol||'integrante', pareja:!!x.pareja, estado:x.estado||'pendiente'}; });
+  seguimientoCjRef.child('llamadosResumen').set(resumen).catch(function(){});
+}
+function _pintarResumenLlamCj(d){
+  var ints=d.integrantes||[], si=0,no=0,pend=0, personas=0;
+  ints.forEach(function(x){ personas += x.pareja?2:1; if(x.estado==='si')si++; else if(x.estado==='no')no++; else pend++; });
+  function tile(lbl,val,col){ return '<div class="card" style="text-align:center;margin-bottom:0;border-left:3px solid '+col+';"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">'+lbl+'</div><div style="font-size:20px;font-weight:900;color:'+col+';margin-top:4px;">'+val+'</div></div>'; }
+  document.getElementById('cj-llam-resumen').innerHTML =
+    tile('Llamados',ints.length,'var(--gold)')
+    + tile('✅ Aceptaron',si,'var(--neon)')
+    + tile('⏳ Pendientes',pend,'var(--w50)')
+    + tile('❌ No',no,'var(--danger,#ff5a5a)')
+    + tile('Personas',personas,'var(--teal)');
+}
+function _pintarEquipoLlamCj(grupo, contId){
+  var arr = _dataLlam[grupo]||[];
+  var html = arr.map(function(p,i){
+    return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--navy);border:1px solid var(--gold-dim,var(--w30));border-radius:20px;padding:6px 12px;margin:0 6px 6px 0;font-size:13px;font-weight:600;color:var(--white);">'
+      + '👤 '+esc(p.nombre)
+      + ' <span style="cursor:pointer;opacity:.7;" onclick="editarEquipoLlamCj(\''+grupo+'\','+i+')">✏️</span>'
+      + ' <span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" onclick="quitarEquipoLlamCj(\''+grupo+'\','+i+')">×</span>'
+      + '</span>';
+  }).join('');
+  html += '<div style="display:flex;gap:6px;margin-top:6px;"><input id="cj-llam-new-'+grupo+'" placeholder="Agregar nombre" style="flex:1;max-width:260px;padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;"><button class="btn btn-secondary btn-sm" onclick="agregarEquipoLlamCj(\''+grupo+'\')">+ Agregar</button></div>';
+  document.getElementById(contId).innerHTML = html;
+}
+function agregarEquipoLlamCj(grupo){
+  if(!isAdmin()) return;
+  var inp=document.getElementById('cj-llam-new-'+grupo); var nom=(inp.value||'').trim(); if(!nom) return;
+  if(!_dataLlam) _dataLlam={coordinadores:[],apoyo:[],integrantes:[]};
+  if(!_dataLlam[grupo]) _dataLlam[grupo]=[];
+  _dataLlam[grupo].push({nombre:nom});
+  saveLlamadosCj(function(){ renderLlamadosCj(); toast('Agregado'); });
+}
+function editarEquipoLlamCj(grupo,i){
+  if(!isAdmin()||!_dataLlam) return;
+  var val=prompt('Nombre:', _dataLlam[grupo][i].nombre); if(val===null) return;
+  _dataLlam[grupo][i].nombre=val.trim();
+  saveLlamadosCj(function(){ renderLlamadosCj(); });
+}
+function quitarEquipoLlamCj(grupo,i){
+  if(!isAdmin()||!_dataLlam) return;
+  if(!confirm('¿Quitar «'+_dataLlam[grupo][i].nombre+'»?')) return;
+  _dataLlam[grupo].splice(i,1);
+  saveLlamadosCj(function(){ renderLlamadosCj(); toast('Quitado'); });
+}
+function _estadoBtnLlamCj(id, val, cur, label, col){
+  var on = (cur===val);
+  return '<span onclick="setEstadoLlamadoCj(\''+id+'\',\''+val+'\')" style="cursor:pointer;font-size:12px;font-weight:700;padding:5px 10px;border-radius:14px;margin-right:6px;'
+    + (on ? 'background:'+col+';color:var(--navy);' : 'background:var(--navy);color:'+col+';border:1px solid '+col+';')
+    + '">'+label+'</span>';
+}
+function _pintarIntegrantesLlamCj(d){
+  var ints=d.integrantes||[];
+  if(!ints.length){ document.getElementById('cj-llam-list').innerHTML='<p style="color:var(--w50);font-size:13px;">Todavía no hay nadie en la lista. Agregá abajo.</p>'; return; }
+  document.getElementById('cj-llam-list').innerHTML = ints.map(function(x,i){
+    var badges='';
+    if(x.rol==='guitarrista') badges+='<span onclick="toggleRolLlamadoCj(\''+x.id+'\')" title="Cambiar rol" style="cursor:pointer;font-size:11px;font-weight:800;background:var(--gold);color:var(--navy);border-radius:10px;padding:2px 8px;margin-left:8px;">🎸 GUITARRISTA</span>';
+    else badges+='<span onclick="toggleRolLlamadoCj(\''+x.id+'\')" title="Cambiar rol" style="cursor:pointer;font-size:11px;font-weight:700;color:var(--w50);border:1px solid var(--w30);border-radius:10px;padding:2px 8px;margin-left:8px;">Integrante</span>';
+    if(x.pareja) badges+='<span style="font-size:11px;font-weight:800;background:var(--teal);color:var(--navy);border-radius:10px;padding:2px 8px;margin-left:6px;">💑 PAREJA</span>';
+    var cur=x.estado||'pendiente';
+    return '<div class="card" style="margin-bottom:10px;border-left:3px solid '+(cur==='si'?'var(--neon)':cur==='no'?'var(--danger,#ff5a5a)':'var(--w30)')+';">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">'
+      +   '<div style="font-size:15px;font-weight:800;color:var(--white);">'+esc(x.nombre)+badges+'</div>'
+      +   '<div><span style="cursor:pointer;opacity:.7;margin-right:8px;" title="Editar" onclick="editarLlamadoCj(\''+x.id+'\')">✏️</span><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" title="Quitar" onclick="quitarLlamadoCj(\''+x.id+'\')">×</span></div>'
+      + '</div>'
+      + ((x.telefono||x.nota) ? '<div style="font-size:12px;color:var(--w50);margin-top:4px;">'+(x.telefono?'📞 '+esc(x.telefono):'')+(x.telefono&&x.nota?' · ':'')+(x.nota?esc(x.nota):'')+'</div>' : '')
+      + '<div style="margin-top:10px;">'
+      +   _estadoBtnLlamCj(x.id,'si',cur,'✅ Aceptó','var(--neon)')
+      +   _estadoBtnLlamCj(x.id,'pendiente',cur,'⏳ Pendiente','var(--gold)')
+      +   _estadoBtnLlamCj(x.id,'no',cur,'❌ No','var(--danger,#ff5a5a)')
+      + '</div>'
+      + '</div>';
+  }).join('');
+}
+function setEstadoLlamadoCj(id, estado){
+  if(!isAdmin()||!_dataLlam) return;
+  var x=_dataLlam.integrantes.filter(function(e){return e.id===id;})[0]; if(!x) return;
+  x.estado=estado;
+  saveLlamadosCj(function(){ renderLlamadosCj(); });
+}
+function toggleRolLlamadoCj(id){
+  if(!isAdmin()||!_dataLlam) return;
+  var x=_dataLlam.integrantes.filter(function(e){return e.id===id;})[0]; if(!x) return;
+  x.rol = (x.rol==='guitarrista')?'integrante':'guitarrista';
+  saveLlamadosCj(function(){ renderLlamadosCj(); });
+}
+function editarLlamadoCj(id){
+  if(!isAdmin()||!_dataLlam) return;
+  var x=_dataLlam.integrantes.filter(function(e){return e.id===id;})[0]; if(!x) return;
+  var nom=prompt('Nombre(s):', x.nombre); if(nom===null) return;
+  var tel=prompt('Teléfono(s):', x.telefono||''); if(tel===null) return;
+  var nota=prompt('Nota (jornada, 1ª vez, etc.):', x.nota||''); if(nota===null) return;
+  x.nombre=nom.trim(); x.telefono=tel.trim(); x.nota=nota.trim();
+  saveLlamadosCj(function(){ renderLlamadosCj(); });
+}
+function quitarLlamadoCj(id){
+  if(!isAdmin()||!_dataLlam) return;
+  var x=_dataLlam.integrantes.filter(function(e){return e.id===id;})[0]; if(!x) return;
+  if(!confirm('¿Quitar «'+x.nombre+'» de la lista de llamados?')) return;
+  _dataLlam.integrantes=_dataLlam.integrantes.filter(function(e){return e.id!==id;});
+  saveLlamadosCj(function(){ renderLlamadosCj(); toast('Quitado'); });
+}
+function agregarLlamadoCj(){
+  if(!isAdmin()) return;
+  var nom=(document.getElementById('cj-llam-nombre').value||'').trim();
+  if(!nom){ toast('Falta el nombre'); return; }
+  if(!_dataLlam) _dataLlam={coordinadores:[],apoyo:[],integrantes:[]};
+  if(!_dataLlam.integrantes) _dataLlam.integrantes=[];
+  _dataLlam.integrantes.push({
+    id:'ll'+Date.now()+Math.floor(Math.random()*1000),
+    nombre:nom,
+    telefono:(document.getElementById('cj-llam-tel').value||'').trim(),
+    rol:document.getElementById('cj-llam-rol').value,
+    pareja:document.getElementById('cj-llam-pareja').checked,
+    nota:(document.getElementById('cj-llam-nota').value||'').trim(),
+    estado:'pendiente'
+  });
+  saveLlamadosCj(function(){
+    document.getElementById('cj-llam-nombre').value=''; document.getElementById('cj-llam-tel').value='';
+    document.getElementById('cj-llam-nota').value=''; document.getElementById('cj-llam-pareja').checked=false;
+    document.getElementById('cj-llam-rol').value='integrante';
+    renderLlamadosCj(); toast('Agregado al llamado');
+  });
+}
+
+// ===== Seguimiento (campajor_seguimiento): tablero del secretariado =====
+// tareas/reuniones/roster/llamadosResumen. Lo leen admin y secretariado; escribe solo admin.
+var _dataSeg = null;
+function loadSeguimientoCj(cb){
+  if(!fbReady || !seguimientoCjRef){ cb({tareas:[],reuniones:[],roster:[],llamadosResumen:[]}); return; }
+  var pr = seguimientoCjRef.once('value', function(snap){
+    var v = snap.val() || {};
+    _dataSeg = { tareas:v.tareas||[], reuniones:v.reuniones||[], roster:v.roster||[], llamadosResumen:v.llamadosResumen||[] };
+    cb(_dataSeg);
+  }, function(err){
+    var p=(err && err.code==='PERMISSION_DENIED') || /permission_denied/i.test((err&&err.message)||'');
+    cb(null, p?'permiso':'error');
+  });
+  if(pr && pr.catch) pr.catch(function(){});
+}
+function saveSeguimientoCj(cb){
+  if(!isAdmin() || !fbReady || !seguimientoCjRef || !_dataSeg) return;
+  seguimientoCjRef.update({tareas:_dataSeg.tareas, reuniones:_dataSeg.reuniones, roster:_dataSeg.roster})
+    .then(function(){ if(cb) cb(); }).catch(function(){ toast('Error al guardar seguimiento'); });
+}
+// --- helpers de graficos (SVG a mano, sin librerias) ---
+function _donutCj(title, data){
+  var total=0; data.forEach(function(d){ total+=d.value||0; });
+  var r=52, cx=70, cy=70, C=2*Math.PI*r, off=0, circles='';
+  if(total>0){
+    data.forEach(function(d){
+      var len=((d.value||0)/total)*C;
+      if(len>0) circles+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+d.color+'" stroke-width="16" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+cx+' '+cy+')"></circle>';
+      off+=len;
+    });
+  } else {
+    circles='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="16"></circle>';
+  }
+  var legend=data.map(function(d){ return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0;"><span style="width:10px;height:10px;border-radius:2px;background:'+d.color+';display:inline-block;flex-shrink:0;"></span>'+esc(d.label)+'<b style="margin-left:auto;">'+(d.value||0)+'</b></div>'; }).join('');
+  return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'+esc(title)+'</div>'
+    +'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;"><svg width="130" height="130" viewBox="0 0 140 140" style="flex-shrink:0;">'+circles
+    +'<text x="70" y="66" text-anchor="middle" fill="var(--white)" font-size="24" font-weight="800">'+total+'</text>'
+    +'<text x="70" y="84" text-anchor="middle" fill="var(--w50)" font-size="10">total</text></svg>'
+    +'<div style="flex:1;min-width:130px;">'+legend+'</div></div></div>';
+}
+function _barrasCj(title, rows, emptyMsg){
+  var body = (rows && rows.length) ? rows.map(function(r){
+    var max=r.max||1, pct=Math.max(2, Math.min(100, Math.round((r.value/max)*100)));
+    return '<div style="margin-bottom:9px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>'+esc(r.label)+'</span><span style="color:var(--w50);">'+esc(r.sub!==undefined?String(r.sub):String(r.value))+'</span></div>'
+      +'<div style="background:var(--navy);border-radius:6px;height:12px;overflow:hidden;"><div style="height:100%;width:'+pct+'%;background:'+(r.color||'var(--neon)')+';border-radius:6px;"></div></div></div>';
+  }).join('') : '<p style="font-size:12px;color:var(--w50);">'+(emptyMsg||'Sin datos todavía.')+'</p>';
+  return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'+esc(title)+'</div>'+body+'</div>';
+}
+function renderSeguimientoCj(){
+  if(!puedeVerSeguimiento()) return;
+  var sub=document.getElementById('cj-seg-sub'); if(sub) sub.textContent = isSecretariado()?'· Acceso de Secretariado (solo lectura)':'';
+  loadSeguimientoCj(function(seg, err){
+    if(!seg){
+      document.getElementById('cj-seg-dashboard').innerHTML='<p style="color:var(--danger,#ff5a5a);grid-column:1/-1;font-size:12px;">'+(err==='permiso'?'Sin permiso para leer el seguimiento (revisar acceso).':'Error al leer el seguimiento.')+'</p>';
+      document.getElementById('cj-seg-plan').innerHTML=''; document.getElementById('cj-seg-reuniones').innerHTML=''; return;
+    }
+    loadFinanzasCj(function(fin){
+      _pintarDashboardSeg(seg, fin);
+      _pintarPlanSeg(seg);
+      _pintarReunionesSeg(seg);
+    });
+  });
+}
+function _pintarDashboardSeg(seg, fin){
+  var EST=[['entregado','Entregado','var(--neon)'],['curso','En curso','var(--teal)'],['atrasado','Atrasado','var(--danger,#ff5a5a)'],['iniciar','A iniciar','var(--w50)']];
+  var td=EST.map(function(e){ return {label:e[1],color:e[2],value:(seg.tareas||[]).filter(function(t){return (t.estado||'iniciar')===e[0];}).length}; });
+  var nreun=(seg.reuniones||[]).length;
+  var asis=(seg.roster||[]).map(function(nom){
+    var c=(seg.reuniones||[]).filter(function(r){return (r.presentes||[]).indexOf(nom)>=0;}).length;
+    return {label:nom, value:c, max:nreun||1, sub:c+'/'+nreun, color:'var(--teal)'};
+  }).sort(function(a,b){return b.value-a.value;}).slice(0,12);
+  var lr=seg.llamadosResumen||[];
+  var ld=[{label:'Aceptaron',color:'var(--neon)',value:lr.filter(function(x){return x.estado==='si';}).length},
+          {label:'Pendientes',color:'var(--gold)',value:lr.filter(function(x){return (x.estado||'pendiente')==='pendiente';}).length},
+          {label:'No',color:'var(--danger,#ff5a5a)',value:lr.filter(function(x){return x.estado==='no';}).length}];
+  var finCard;
+  if(fin){
+    var ing=0,egr=0,gasto={};
+    (fin.movimientos||[]).forEach(function(m){ var v=Number(m.monto)||0; if(m.tipo==='ingreso')ing+=v; else {egr+=v; gasto[m.categoria]=(gasto[m.categoria]||0)+v;} });
+    var saldo=ing-egr;
+    var finRows=(fin.presupuesto||[]).map(function(p){ var real=gasto[p.categoria]||0, plan=Number(p.monto)||0; return {label:p.categoria, value:real, max:Math.max(plan,real,1), sub:_fmtGsCj(real)+' / '+_fmtGsCj(plan), color:real>plan?'var(--danger,#ff5a5a)':'var(--neon)'}; });
+    finCard='<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">💰 Finanzas</div>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">'
+      +'<div style="flex:1;min-width:90px;text-align:center;"><div style="font-size:10px;color:var(--w50);text-transform:uppercase;">Ingresos</div><div style="font-size:14px;font-weight:800;color:var(--neon);">'+_fmtGsCj(ing)+'</div></div>'
+      +'<div style="flex:1;min-width:90px;text-align:center;"><div style="font-size:10px;color:var(--w50);text-transform:uppercase;">Egresos</div><div style="font-size:14px;font-weight:800;color:var(--danger,#ff5a5a);">'+_fmtGsCj(egr)+'</div></div>'
+      +'<div style="flex:1;min-width:90px;text-align:center;"><div style="font-size:10px;color:var(--w50);text-transform:uppercase;">Saldo</div><div style="font-size:14px;font-weight:800;color:var(--gold);">'+_fmtGsCj(saldo)+'</div></div></div>'
+      +'<div style="font-size:11px;color:var(--w50);margin-bottom:6px;">Gastado / presupuesto por categoría</div>'
+      +((finRows.length)?finRows.map(function(r){ var pct=Math.max(2,Math.min(100,Math.round((r.value/r.max)*100))); return '<div style="margin-bottom:7px;"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span>'+esc(r.label)+'</span><span style="color:var(--w50);">'+esc(r.sub)+'</span></div><div style="background:var(--navy);border-radius:6px;height:10px;overflow:hidden;"><div style="height:100%;width:'+pct+'%;background:'+r.color+';border-radius:6px;"></div></div></div>'; }).join(''):'<p style="font-size:11.5px;color:var(--w50);">Cargá presupuesto por categoría en Finanzas para comparar.</p>')
+      +'</div>';
+  } else {
+    finCard='<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">💰 Finanzas</div><p style="font-size:12px;color:var(--w50);">No se pudo leer finanzas.</p></div>';
+  }
+  document.getElementById('cj-seg-dashboard').innerHTML =
+    _donutCj('📋 Avance de tareas', td)
+    + _donutCj('📨 Aceptación de llamados', ld)
+    + _barrasCj('🙋 Asistencia por persona', asis, 'Cargá reuniones y tildá asistencia para ver esto.')
+    + finCard;
+}
+// --- Plan de trabajo ---
+function _estadoTareaBadgeSeg(est){
+  var M={entregado:['Entregado','var(--neon)'],curso:['En curso','var(--teal)'],atrasado:['Atrasado','var(--danger,#ff5a5a)'],iniciar:['A iniciar','var(--w50)']};
+  var m=M[est||'iniciar']||M.iniciar;
+  return '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:10px;background:'+m[1]+';color:var(--navy);white-space:nowrap;">'+m[0]+'</span>';
+}
+function _tareaPorId(id){ return (_dataSeg.tareas||[]).filter(function(t){return t.id===id;})[0]||null; }
+function _pintarPlanSeg(seg){
+  var cont=document.getElementById('cj-seg-plan'); var tareas=seg.tareas||[];
+  var cnt={entregado:0,curso:0,atrasado:0,iniciar:0};
+  tareas.forEach(function(t){ cnt[t.estado||'iniciar']=(cnt[t.estado||'iniciar']||0)+1; });
+  var html='<div style="font-size:12px;color:var(--w50);margin-bottom:10px;">'+tareas.length+' tareas · '+cnt.entregado+' entregadas · '+cnt.curso+' en curso · '+cnt.atrasado+' atrasadas · '+cnt.iniciar+' a iniciar</div>';
+  var etapas=[]; tareas.forEach(function(t){ var e=t.etapa||'General'; if(etapas.indexOf(e)<0) etapas.push(e); });
+  etapas.forEach(function(et){
+    html+='<div style="font-weight:800;color:var(--neon);font-size:12.5px;margin:12px 0 6px;">'+esc(et)+'</div>';
+    tareas.forEach(function(t){
+      if((t.etapa||'General')!==et) return;
+      var fechas=(t.ini||t.fin)?(' · 📅 '+esc(t.ini||'?')+' → '+esc(t.fin||'?')):'';
+      var badge=isAdmin()?'<span style="cursor:pointer;" title="Cambiar estado" onclick="cicloEstadoTareaCj(\''+t.id+'\')">'+_estadoTareaBadgeSeg(t.estado)+'</span>':_estadoTareaBadgeSeg(t.estado);
+      html+='<div class="card" style="margin-bottom:6px;padding:10px 12px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">'
+        +'<div style="flex:1;min-width:180px;"><div style="font-weight:700;font-size:13.5px;">'+esc(t.accion||'(sin nombre)')+'</div><div style="font-size:11.5px;color:var(--w50);margin-top:2px;">'+(t.responsable?'👤 '+esc(t.responsable):'')+fechas+'</div></div>'
+        +'<div style="display:flex;align-items:center;gap:8px;">'+badge+(isAdmin()?'<span style="cursor:pointer;opacity:.7;" title="Editar" onclick="editarTareaCj(\''+t.id+'\')">✏️</span><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" title="Quitar" onclick="quitarTareaCj(\''+t.id+'\')">×</span>':'')+'</div>'
+        +'</div></div>';
+    });
+  });
+  if(!tareas.length) html+='<p style="font-size:13px;color:var(--w50);">Todavía no hay tareas.'+(isAdmin()?' Agregá la primera abajo.':'')+'</p>';
+  if(isAdmin()){
+    var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;';
+    html+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ NUEVA TAREA</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
+      +'<input id="cj-seg-t-etapa" placeholder="Etapa (ej: Logística)" style="'+ip+'"><input id="cj-seg-t-resp" placeholder="Responsable" style="'+ip+'">'
+      +'<input id="cj-seg-t-accion" placeholder="Acción / tarea" style="grid-column:1/-1;'+ip+'">'
+      +'<input id="cj-seg-t-ini" type="date" style="'+ip+'"><input id="cj-seg-t-fin" type="date" style="'+ip+'">'
+      +'<select id="cj-seg-t-estado" style="'+ip+'"><option value="iniciar">A iniciar</option><option value="curso">En curso</option><option value="atrasado">Atrasado</option><option value="entregado">Entregado</option></select>'
+      +'<button class="btn btn-primary btn-sm" onclick="agregarTareaCj()" style="grid-column:2;">+ Agregar</button>'
+      +'</div></div>';
+  }
+  cont.innerHTML=html;
+}
+function agregarTareaCj(){
+  if(!isAdmin()||!_dataSeg) return;
+  var ac=(document.getElementById('cj-seg-t-accion').value||'').trim();
+  if(!ac){ toast('Poné la tarea'); return; }
+  _dataSeg.tareas.push({ id:'tk'+Date.now()+Math.floor(Math.random()*1000),
+    etapa:(document.getElementById('cj-seg-t-etapa').value||'General').trim()||'General',
+    responsable:(document.getElementById('cj-seg-t-resp').value||'').trim(),
+    accion:ac, ini:document.getElementById('cj-seg-t-ini').value, fin:document.getElementById('cj-seg-t-fin').value,
+    estado:document.getElementById('cj-seg-t-estado').value||'iniciar' });
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); toast('Tarea agregada'); });
+}
+function cicloEstadoTareaCj(id){
+  if(!isAdmin()||!_dataSeg) return; var t=_tareaPorId(id); if(!t) return;
+  var orden=['iniciar','curso','entregado','atrasado']; var i=orden.indexOf(t.estado||'iniciar');
+  t.estado=orden[(i+1)%orden.length];
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); });
+}
+function editarTareaCj(id){
+  if(!isAdmin()||!_dataSeg) return; var t=_tareaPorId(id); if(!t) return;
+  var ac=prompt('Tarea:', t.accion||''); if(ac===null) return;
+  var et=prompt('Etapa:', t.etapa||'General'); if(et===null) return;
+  var re=prompt('Responsable:', t.responsable||''); if(re===null) return;
+  var fi=prompt('Fecha inicio (AAAA-MM-DD):', t.ini||''); if(fi===null) return;
+  var ff=prompt('Fecha fin (AAAA-MM-DD):', t.fin||''); if(ff===null) return;
+  t.accion=ac.trim(); t.etapa=et.trim()||'General'; t.responsable=re.trim(); t.ini=fi.trim(); t.fin=ff.trim();
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); });
+}
+function quitarTareaCj(id){
+  if(!isAdmin()||!_dataSeg) return; var t=_tareaPorId(id); if(!t) return;
+  if(!confirm('¿Quitar la tarea «'+(t.accion||'')+'»?')) return;
+  _dataSeg.tareas=_dataSeg.tareas.filter(function(x){return x.id!==id;});
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); toast('Quitada'); });
+}
+// --- Reuniones y asistencia ---
+function _reunionPorId(id){ return (_dataSeg.reuniones||[]).filter(function(r){return r.id===id;})[0]||null; }
+function _pintarReunionesSeg(seg){
+  var cont=document.getElementById('cj-seg-reuniones'); var roster=seg.roster||[];
+  var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;';
+  var html='<div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:6px;">👥 Plantel (para asistencia)</div><div style="display:flex;flex-wrap:wrap;gap:6px;">';
+  html+= roster.length ? roster.map(function(nom,i){
+    return '<span style="display:inline-flex;align-items:center;gap:5px;background:var(--navy);border:1px solid var(--w30);border-radius:16px;padding:4px 10px;font-size:12.5px;">'+esc(nom)+(isAdmin()?' <span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" onclick="quitarRosterSeg('+i+')">×</span>':'')+'</span>';
+  }).join('') : '<span style="font-size:12px;color:var(--w50);">Sin integrantes todavía.</span>';
+  html+='</div>';
+  if(isAdmin()){
+    html+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px;"><input id="cj-seg-roster-new" placeholder="Agregar al plantel" style="flex:1;min-width:160px;'+ip+'"><button class="btn btn-secondary btn-sm" onclick="agregarRosterSeg()">+</button><button class="btn btn-secondary btn-sm" onclick="importarRosterLlamadosSeg()" title="Traer los que aceptaron el llamado">⬇️ Del llamado</button></div>';
+  }
+  html+='<div style="border-top:1px solid rgba(255,255,255,.1);margin:12px 0;"></div>';
+  var reuniones=(seg.reuniones||[]).slice().sort(function(a,b){ return (b.fecha||'').localeCompare(a.fecha||''); });
+  reuniones.forEach(function(r){
+    var pres=r.presentes||[];
+    var att;
+    if(isAdmin()){
+      att = roster.length ? roster.map(function(nom){
+        var ri=roster.indexOf(nom); var on=pres.indexOf(nom)>=0;
+        return '<span onclick="toggleAsistenciaSeg(\''+r.id+'\','+ri+')" style="cursor:pointer;font-size:11.5px;padding:3px 9px;border-radius:12px;margin:0 5px 5px 0;display:inline-block;'+(on?'background:var(--neon);color:var(--navy);font-weight:700;':'background:var(--navy);color:var(--w50);border:1px solid var(--w30);')+'">'+(on?'✓ ':'')+esc(nom)+'</span>';
+      }).join('') : '<span style="font-size:12px;color:var(--w50);">Agregá gente al plantel para tildar asistencia.</span>';
+    } else {
+      att = pres.length ? pres.map(function(nom){ return '<span style="font-size:11.5px;padding:3px 9px;border-radius:12px;margin:0 5px 5px 0;display:inline-block;background:var(--neon);color:var(--navy);font-weight:700;">✓ '+esc(nom)+'</span>'; }).join('') : '<span style="font-size:12px;color:var(--w50);">Sin asistentes registrados.</span>';
+    }
+    html+='<div class="card" style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">'
+      +'<div style="flex:1;min-width:180px;"><div style="font-weight:800;font-size:14px;">'+esc(r.tema||'Reunión')+'</div><div style="font-size:11.5px;color:var(--w50);margin-top:2px;">📅 '+esc(r.fecha||'?')+(r.lugar?' · 📍 '+esc(r.lugar):'')+' · '+pres.length+'/'+roster.length+' presentes</div>'+(r.notas?'<div style="font-size:12px;color:var(--w80);margin-top:5px;">'+esc(r.notas)+'</div>':'')+'</div>'
+      +(isAdmin()?'<div><span style="cursor:pointer;opacity:.7;margin-right:6px;" title="Editar" onclick="editarReunionSeg(\''+r.id+'\')">✏️</span><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" title="Quitar" onclick="quitarReunionSeg(\''+r.id+'\')">×</span></div>':'')
+      +'</div><div style="margin-top:9px;">'+att+'</div></div>';
+  });
+  if(!reuniones.length) html+='<p style="font-size:13px;color:var(--w50);">Todavía no hay reuniones cargadas.'+(isAdmin()?' Cargá la primera abajo.':'')+'</p>';
+  if(isAdmin()){
+    html+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ NUEVA REUNIÓN</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
+      +'<input id="cj-seg-r-fecha" type="date" style="'+ip+'"><input id="cj-seg-r-lugar" placeholder="Lugar" style="'+ip+'">'
+      +'<input id="cj-seg-r-tema" placeholder="Tema / título" style="grid-column:1/-1;'+ip+'">'
+      +'<textarea id="cj-seg-r-notas" placeholder="Notas / acuerdos (opcional)" style="grid-column:1/-1;min-height:54px;'+ip+'"></textarea>'
+      +'<button class="btn btn-primary btn-sm" onclick="agregarReunionSeg()" style="grid-column:2;">+ Agregar</button>'
+      +'</div></div>';
+  }
+  cont.innerHTML=html;
+}
+function agregarRosterSeg(){
+  if(!isAdmin()||!_dataSeg) return;
+  var inp=document.getElementById('cj-seg-roster-new'); var nom=(inp.value||'').trim(); if(!nom) return;
+  if(_dataSeg.roster.indexOf(nom)<0) _dataSeg.roster.push(nom);
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); });
+}
+function quitarRosterSeg(i){
+  if(!isAdmin()||!_dataSeg) return; var nom=_dataSeg.roster[i]; if(nom===undefined) return;
+  if(!confirm('¿Quitar a «'+nom+'» del plantel? (no borra su asistencia ya registrada)')) return;
+  _dataSeg.roster.splice(i,1);
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); });
+}
+function importarRosterLlamadosSeg(){
+  if(!isAdmin()||!_dataSeg) return;
+  var aceptaron=(_dataSeg.llamadosResumen||[]).filter(function(x){return x.estado==='si';});
+  if(!aceptaron.length){ toast('Nadie figura como «aceptó» en los llamados todavía'); return; }
+  var agregados=0;
+  aceptaron.forEach(function(x){
+    var nombres = x.pareja ? String(x.nombre).split(/\s+y\s+/i) : [x.nombre];
+    nombres.forEach(function(n){ n=(n||'').trim(); if(n && _dataSeg.roster.indexOf(n)<0){ _dataSeg.roster.push(n); agregados++; } });
+  });
+  if(!agregados){ toast('Ya estaban todos en el plantel'); return; }
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); toast(agregados+' agregados desde el llamado'); });
+}
+function agregarReunionSeg(){
+  if(!isAdmin()||!_dataSeg) return;
+  var tema=(document.getElementById('cj-seg-r-tema').value||'').trim();
+  var fecha=document.getElementById('cj-seg-r-fecha').value;
+  if(!fecha){ toast('Poné la fecha'); return; }
+  _dataSeg.reuniones.push({ id:'rn'+Date.now()+Math.floor(Math.random()*1000), fecha:fecha, tema:tema||'Reunión',
+    lugar:(document.getElementById('cj-seg-r-lugar').value||'').trim(), notas:(document.getElementById('cj-seg-r-notas').value||'').trim(), presentes:[] });
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); toast('Reunión agregada'); });
+}
+function editarReunionSeg(id){
+  if(!isAdmin()||!_dataSeg) return; var r=_reunionPorId(id); if(!r) return;
+  var te=prompt('Tema:', r.tema||''); if(te===null) return;
+  var fe=prompt('Fecha (AAAA-MM-DD):', r.fecha||''); if(fe===null) return;
+  var lu=prompt('Lugar:', r.lugar||''); if(lu===null) return;
+  var no=prompt('Notas / acuerdos:', r.notas||''); if(no===null) return;
+  r.tema=te.trim(); r.fecha=fe.trim(); r.lugar=lu.trim(); r.notas=no.trim();
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); });
+}
+function quitarReunionSeg(id){
+  if(!isAdmin()||!_dataSeg) return; var r=_reunionPorId(id); if(!r) return;
+  if(!confirm('¿Quitar la reunión «'+(r.tema||'')+'»?')) return;
+  _dataSeg.reuniones=_dataSeg.reuniones.filter(function(x){return x.id!==id;});
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); toast('Quitada'); });
+}
+function toggleAsistenciaSeg(rid, rosterIdx){
+  if(!isAdmin()||!_dataSeg) return; var r=_reunionPorId(rid); if(!r) return;
+  var nom=_dataSeg.roster[rosterIdx]; if(nom===undefined) return;
+  if(!r.presentes) r.presentes=[];
+  var k=r.presentes.indexOf(nom);
+  if(k>=0) r.presentes.splice(k,1); else r.presentes.push(nom);
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); });
+}
+
 function showCj(name){
   var _staff = isAdmin() || isViewerUnlocked();
   if(!_staff && (name==='funciones'||name==='organizacion'||name==='cronograma'||name==='postas'||name==='yincanas')) name='reglamento';
-  if(!isAdmin() && name==='finanzas') name='reglamento';
+  if(!isAdmin() && (name==='finanzas'||name==='llamados')) name='reglamento';
+  if(!puedeVerSeguimiento() && name==='seguimiento') name='reglamento';
   var pages=document.querySelectorAll('.page');
   for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
   document.getElementById('page-cj-'+name).classList.add('active');
@@ -3641,13 +4325,21 @@ function showCj(name){
   if(name==='yincanas') renderJuegosCj();
   if(name==='patrullas') renderPatrullasCj();
   if(name==='ranking') renderRankingCj();
-  if(name==='funciones'){ renderGritoPlantelCj(); renderAccesosStaffCj(); renderPlantelCj(); }
+  if(name==='funciones'){ renderGritoPlantelCj(); renderAccesosStaffCj(); renderAccesosSecreCj(); renderPlantelCj(); }
   if(name==='organizacion'){ renderPlanDiaCj(); renderProgramaCj(); renderFogonCj(); }
   if((name==='funciones'||name==='organizacion') && !isAdmin() && !isViewerUnlocked()){ showCj('reglamento'); return; }
   if(name==='finanzas'){
     if(!isAdmin()){ showCj('reglamento'); return; }
     document.getElementById('cj-fin-fecha').value = document.getElementById('cj-fin-fecha').value || new Date().toISOString().slice(0,10);
     renderFinanzasCj();
+  }
+  if(name==='llamados'){
+    if(!isAdmin()){ showCj('reglamento'); return; }
+    renderLlamadosCj();
+  }
+  if(name==='seguimiento'){
+    if(!puedeVerSeguimiento()){ showCj('reglamento'); return; }
+    renderSeguimientoCj();
   }
   window.scrollTo(0,0);
 }
@@ -4140,7 +4832,11 @@ var PALMARES_CJ = {
 };
 function renderPalmaresCj(){
   var c=document.getElementById('cj-palmares'); if(!c) return;
-  var P=PALMARES_CJ;
+  // Palmarés POR EDICIÓN: el de la edición actual vive en dataCj.palmares (una edición que todavía
+  // no se jugó no tiene); el de una edición archivada viene en su propio nodo (dataCj === _dataArchivo).
+  // PALMARES_CJ sigue existiendo como fuente/semilla histórica del 2026 (se archivó desde ahí).
+  var P = (dataCj && dataCj.palmares) || null;
+  if(!P){ c.innerHTML=''; return; }
   function sub(arr){ return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px;">'+arr.map(function(r){ return '<div style="background:var(--navy,#0a0f28);border:1px solid var(--w20,rgba(255,255,255,.1));border-radius:8px;padding:6px 9px;"><div style="font-size:10.5px;color:var(--w50);text-transform:uppercase;letter-spacing:.4px;">'+esc(r[0])+'</div><div style="font-weight:800;font-size:13px;color:var(--white);">'+esc(r[1])+'</div></div>'; }).join('')+'</div>'; }
   function fila(t,g){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--w20,rgba(255,255,255,.08));"><span style="color:var(--w80);font-size:13px;">'+t+'</span><span style="font-weight:800;color:var(--white);font-size:13px;text-align:right;">'+esc(g)+'</span></div>'; }
   function bloque(tit){ return '<div style="font-size:11.5px;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 4px;">'+tit+'</div>'; }
@@ -4196,7 +4892,7 @@ function generarInformeCj(){
   var d=loadCj();
   function _build(privado){
     privado=privado||{};
-    var P=(typeof PALMARES_CJ!=='undefined')?PALMARES_CJ:null;
+    var P=(d&&d.palmares)||null; // palmarés de la edición actual (el 2026 quedó en su archivo)
     var pats=(d.patrullas||[]);
     var comp=pats.filter(function(p){return p&&!/PLANTEL/i.test(p.nombre);});
     var plPat=pats.filter(function(p){return p&&/PLANTEL/i.test(p.nombre);})[0];
