@@ -927,6 +927,42 @@ arrancó la edición **2027 (J53)**. Todo esto se hizo desde una PC nueva (usuar
   secretariado a la lectura de `campajor_finanzas`. **Total: 14 nodos.** Ver sección 6 actualizada.
 - sw subió a **v3.74**.
 
+### Etapa 27 — Sesión del 16/12/2026, más tarde (el Torneo también rueda a 2027 + archivo del Torneo 2026)
+- El usuario vio la portada en vivo y notó "2026". Aclaración: el CAMPAJOR ya mostraba **2027**
+  (el rollover de la Etapa 26 anduvo); lo que seguía en 2026 era el **Torneo de Integración**
+  (evento aparte, se jugó en junio 2026) y la etiqueta cosmética del pie de página
+  `v3.0 — Torneo 2026`. Esa etiqueta se cambió por **`JORNADAS · M.J.J.S.XX.`** (neutra, sin año).
+- **Pedido: mover el Torneo a 2027 y "dejar el torneo antiguo para revisar, así como el CAMPAJOR
+  2026".** Se replicó el sistema de ediciones del CAMPAJOR para el Torneo, **sin tocar nada de
+  lo del CAMPAJOR** (se extendió, no se reescribió):
+  - **Nodo nuevo `torneo_ediciones/<anio>`** (lectura pública, escritura admin — regla publicada
+    vía Admin SDK). Guarda la foto del torneo **SIN PII** (mismo filtro que `buildPublic`:
+    id/nombre/deporte/status/capitán/jugadores; **nunca** teléfono/comprobante/PIN/fecha).
+  - ⚠️ **Hallazgo clave**: el nodo público `publico` estaba **vacío** (0 equipos), pero el nodo
+    privado `torneo` tenía **28 equipos** (con PII). El archivo se armó leyendo `torneo`
+    (privado) y **quitando la PII** con el filtro de `buildPublic` → 28 equipos + 26 goleadores +
+    campeón J48, sin ningún dato sensible (verificado: 0 fugas). (RTDB rechaza `undefined`; un
+    equipo tenía `status` undefined → se limpió con `JSON.parse(JSON.stringify(foto))`.)
+  - **Registro `EDICIONES_TORNEO`** (`[{anio,nombre,campeon}]`) + globals `_edicionArchivadaTipo`
+    ('campajor'|'torneo') y `_dataTorneoArchivo`. El desplegable **"📅 Ediciones anteriores"** de
+    la portada ahora lista **ambas** ediciones pasadas (🏕️ CAMPAJOR 2026 y 🏆 Torneo 2026);
+    `abrirEdicionArchivada(anio,tipo)` enruta, `abrirEdicionTorneoArchivada(anio)` abre el torneo
+    en solo lectura (arranca en Equipos). Guards de solo-lectura reusados: `isAdmin()` ya da false
+    con `_edicionArchivada` seteado; se agregó el bail de archivo a `loadData`/`saveData`/
+    `_torneoSnap`/`_publicoSnap`; `volverAEdicionActual`/`abrirEvento`/`renderBannerArchivoCj`
+    distinguen el tipo. El banner dice "Torneo de Integración 2026 — edición archivada".
+  - **EVENTOS: el Torneo pasó a `anio:'2027'`.** **Reset del torneo en vivo** (Admin SDK, backup
+    completo ya existía): `torneo` y `publico` quedaron con **0 equipos/fixture/goleadores**,
+    `nextPin:1`, **conservando el Salón de Campeones** (`campeones:[{anio:2026,campeon:'J48'}]`
+    — de hecho Firebase no tenía `campeones` cargados, se restauró J48 en el reset). El 2026
+    completo quedó en `torneo_ediciones/2026` + en el backup FULL.
+  - **Pendiente del Torneo 2027**: la portada del torneo (`#page-inicio`) sigue con los datos
+    **hardcodeados de 2026** (fecha 14/06, Quinta la Soñada, precios, alias de transferencia
+    Fabiana/Mónica, contactos). Hay que actualizarlos cuando el usuario defina fecha/precios/
+    alias del 2027. Al ver el archivo se abre en Equipos (no en Inicio), así que el desfasaje no
+    molesta en el archivo; pero en vivo el Inicio del torneo muestra info 2026 hasta actualizarla.
+- **Total: 15 nodos RTDB** (se sumó `torneo_ediciones`). sw subió a **v3.75**.
+
 ---
 
 ## 3. Cuentas y accesos (CRÍTICO para trabajar desde otra máquina)
@@ -1385,7 +1421,12 @@ en el repo, aunque estén gitignored — mejor no tentar al destino.
   edición actual (`campajor`) arranca **vacía de patrullas/puntajes/palmarés**, con postas/juegos/
   cronograma/programa/plantel(J52)/grito como **base editable**. Finanzas 2027 en 0.
 - **Nuevo nivel Secretariado** (solo lectura) con pestaña 📊 Seguimiento (tablero + plan de
-  trabajo + reuniones/asistencia) y pestaña 📨 Llamados (admin). Ver Etapa 26. sw en **v3.74**.
+  trabajo + reuniones/asistencia) y pestaña 📨 Llamados (admin). Ver Etapa 26.
+- **El Torneo también rodó a 2027**: el Torneo de Integración 2026 (28 equipos) quedó archivado
+  en `torneo_ediciones/2026` (SIN PII) y se ve en "📅 Ediciones anteriores"; el torneo en vivo
+  arrancó vacío (Salón de Campeones conserva J48). Ver Etapa 27. **15 nodos RTDB.** sw en **v3.75**.
+- Pendiente del Torneo 2027: actualizar la portada `#page-inicio` (fecha/precios/alias siguen en
+  2026) cuando el usuario defina los datos nuevos.
 - Coordinadores J53: **Hassan + Alma Ovelar**; apoyo **Hugo Villalba + Laura Duarte**.
 - Antes de deployar, comparar la versión de `sw.js` local con la del sitio en vivo: si la local es
   menor, falta traer trabajo de otra PC y el deploy haría retroceder el sitio.

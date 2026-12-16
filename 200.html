@@ -1531,6 +1531,7 @@ var finanzasCjRef = null; // nodo campajor_finanzas (ingresos/egresos/presupuest
 var edicionesCjRef = null; // nodo campajor_ediciones (fotos congeladas de ediciones pasadas: lectura publica, escritura admin)
 var llamadosCjRef = null; // nodo campajor_llamados (llamado al plantel J53 con telefonos: SOLO admin - sigilo)
 var seguimientoCjRef = null; // nodo campajor_seguimiento (tareas/reuniones/asistencia/resumen llamados SIN PII: admin+secretariado leen, admin escribe)
+var torneoEdicionesRef = null; // nodo torneo_ediciones (fotos congeladas del torneo por anio: lectura publica, SIN PII - se archiva el nodo 'publico')
 
 try {
   firebase.initializeApp(firebaseConfig);
@@ -1544,6 +1545,7 @@ try {
   edicionesCjRef = db.ref('campajor_ediciones'); // ediciones archivadas (lectura publica)
   llamadosCjRef = db.ref('campajor_llamados'); // llamado al plantel J53 con telefonos (SOLO admin - requiere reglas RTDB publicadas)
   seguimientoCjRef = db.ref('campajor_seguimiento'); // tareas/reuniones/asistencia + resumen de llamados sin PII (admin+secretariado leen)
+  torneoEdicionesRef = db.ref('torneo_ediciones'); // fotos congeladas del torneo por anio (lectura publica, SIN PII)
   fbReady = firebaseConfig.apiKey !== 'PEGAR_AQUI';
 } catch(e) { console.log('Firebase no configurado, usando localStorage'); }
 
@@ -1563,7 +1565,7 @@ function unlockFunciones(){
 // ===== REGISTRO DE EVENTOS (plataforma multi-evento del movimiento) =====
 // Para sumar un evento nuevo: agregá un objeto aquí. tipo define qué secciones muestra.
 var EVENTOS = [
-  { id:'torneo',   nombre:'Torneo de Integración', anio:'2026', tipo:'deportivo',  emoji:'🏆', desc:'Fútbol masculino/femenino, vóley y pádel', activo:true },
+  { id:'torneo',   nombre:'Torneo de Integración', anio:'2027', tipo:'deportivo',  emoji:'🏆', desc:'Fútbol masculino/femenino, vóley y pádel', activo:true },
   { id:'campajor', nombre:'CAMPAJOR',              anio:'2027', tipo:'campamento', emoji:'🏕️', desc:'Campamento de integración: patrullas, espíritu y aventura', activo:true }
 ];
 // Ediciones pasadas de CAMPAJOR (foto congelada en el nodo campajor_ediciones/<anio>, solo lectura).
@@ -1571,6 +1573,11 @@ var EVENTOS = [
 // se agrega acá la que se archivó (ver runbook 9.7 / Etapa 26).
 var EDICIONES_CJ = [
   { anio:'2026', nombre:'CAMPAJOR XVI · 2026', campeon:'Raza Guaraní' }
+];
+// Ediciones pasadas del TORNEO (foto congelada SIN PII en torneo_ediciones/<anio>, solo lectura).
+// Misma UI "Ediciones anteriores ▾" de la portada, pero abre el torneo en modo archivo.
+var EDICIONES_TORNEO = [
+  { anio:'2026', nombre:'Torneo de Integración 2026', campeon:'J48' }
 ];
 var currentEvento = null; // null = estás en la portada del movimiento (JORNADAS)
 function getEvento(id){ for(var i=0;i<EVENTOS.length;i++){ if(EVENTOS[i].id===id) return EVENTOS[i]; } return null; }
@@ -1614,11 +1621,13 @@ function fixArrays(d) {
 }
 
 function loadData() {
+  if (_edicionArchivada && _edicionArchivadaTipo === 'torneo' && _dataTorneoArchivo) return _dataTorneoArchivo;
   try { var d = JSON.parse(localStorage.getItem(STORE_KEY)); if (d) return fixArrays(d); } catch(e) {}
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
 function saveData(d, allowShrink) {
+  if (_edicionArchivada) { toast('📅 Estás viendo una edición archivada (solo lectura)'); return; }
   try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch(e) {}
   if (fbReady && dbRef && fbSynced) {
     var teamCount = d.teams ? d.teams.length : 0;
@@ -1736,6 +1745,7 @@ function isFbAdmin() {
 }
 // Sync del nodo PRIVADO 'torneo' (datos completos; solo admin autenticado puede leerlo)
 function _torneoSnap(snapshot) {
+  if (_edicionArchivada) return; // viendo una edición archivada: no pisar la vista con los datos en vivo
   var fbData = snapshot.val();
   if (fbData) {
     var fbFixed = fixArrays(fbData);
@@ -1762,6 +1772,7 @@ function _torneoSnap(snapshot) {
 }
 // Sync del nodo PUBLICO 'publico' (lectura para todos; datos sin info personal)
 function _publicoSnap(snapshot) {
+  if (_edicionArchivada) return; // viendo una edición archivada: no pisar la vista con los datos en vivo
   var v = snapshot.val();
   if (v) { data = fixArrays(v); try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch(e){} renderAll(); }
 }
@@ -1860,15 +1871,18 @@ function renderJornadasLanding() {
   }).join('');
   // "Ediciones anteriores" — desplegable con las ediciones archivadas de CAMPAJOR (solo lectura)
   var edicionesHtml = '';
-  if (EDICIONES_CJ && EDICIONES_CJ.length) {
+  var _edCj = (EDICIONES_CJ || []).map(function(e){ return { anio:e.anio, nombre:e.nombre, campeon:e.campeon, emoji:'🏕️', tipo:'campajor' }; });
+  var _edTo = (EDICIONES_TORNEO || []).map(function(e){ return { anio:e.anio, nombre:e.nombre, campeon:e.campeon, emoji:'🏆', tipo:'torneo' }; });
+  var _edTodas = _edCj.concat(_edTo);
+  if (_edTodas.length) {
     edicionesHtml = '<div style="margin-top:16px;">'
       + '<div onclick="toggleEdicionesAnteriores()" style="cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 14px;color:var(--w80);font-size:13.5px;font-weight:700;border:1px dashed var(--w30);border-radius:10px;">'
       + '<span>📅 Ediciones anteriores</span>'
       + '<span id="edic-caret" style="margin-left:auto;color:var(--neon);font-size:16px;">▾</span></div>'
       + '<div id="edic-list" style="display:none;margin-top:6px;">'
-      + EDICIONES_CJ.map(function(e){
-          return '<div class="card" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 14px;margin-top:6px;" onclick="abrirEdicionArchivada(\'' + esc(e.anio) + '\')">'
-            + '<div style="font-size:26px;">🏕️</div>'
+      + _edTodas.map(function(e){
+          return '<div class="card" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:13px 14px;margin-top:6px;" onclick="abrirEdicionArchivada(\'' + esc(e.anio) + '\',\'' + e.tipo + '\')">'
+            + '<div style="font-size:26px;">' + e.emoji + '</div>'
             + '<div style="flex:1;"><div style="font-weight:800;color:var(--white);">' + esc(e.nombre) + '</div>'
             + '<div style="font-size:12px;color:var(--w50);margin-top:2px;">🏆 Campeón: ' + esc(e.campeon) + ' · solo lectura</div></div>'
             + '<div style="color:var(--gold);font-size:22px;">›</div></div>';
@@ -1885,13 +1899,15 @@ function toggleEdicionesAnteriores(){
   if (c) c.textContent = abrir ? '▴' : '▾';
 }
 // Abrir una edición PASADA en solo lectura (lee la foto congelada de campajor_ediciones/<anio>)
-function abrirEdicionArchivada(anio){
+function abrirEdicionArchivada(anio, tipo){
+  if ((tipo || 'campajor') === 'torneo') return abrirEdicionTorneoArchivada(anio);
   if (!fbReady || !edicionesCjRef) { toast('No se puede abrir el archivo ahora'); return; }
   toast('Cargando edición ' + anio + '…');
   var pr = edicionesCjRef.child(anio).once('value', function(snap){
     var v = snap.val();
     if (!v) { toast('No hay datos archivados de ' + anio); return; }
     _edicionArchivada = anio;
+    _edicionArchivadaTipo = 'campajor';
     _dataArchivo = normCj(v);
     dataCj = _dataArchivo; // que todos los render (widget inicio incluido) lean el archivo
     currentEvento = 'campajor';
@@ -1905,13 +1921,44 @@ function abrirEdicionArchivada(anio){
   }, function(err){ toast('No se pudo leer el archivo (' + ((err && err.code) || 'error') + ')'); });
   if (pr && pr.catch) pr.catch(function(){});
 }
+// Abrir una edición PASADA del TORNEO en solo lectura (foto SIN PII en torneo_ediciones/<anio>)
+function abrirEdicionTorneoArchivada(anio){
+  if (!fbReady || !torneoEdicionesRef) { toast('No se puede abrir el archivo ahora'); return; }
+  toast('Cargando Torneo ' + anio + '…');
+  var pr = torneoEdicionesRef.child(anio).once('value', function(snap){
+    var v = snap.val();
+    if (!v) { toast('No hay datos archivados del Torneo ' + anio); return; }
+    _edicionArchivada = anio;
+    _edicionArchivadaTipo = 'torneo';
+    _dataTorneoArchivo = fixArrays(v);
+    data = _dataTorneoArchivo; // que los render del torneo (equipos/fixture/goleadores) lean el archivo
+    currentEvento = 'torneo';
+    document.getElementById('navTabsCampajor').style.display = 'none';
+    document.getElementById('navTabs').style.display = 'flex';
+    var et = document.getElementById('anio-torneo'); if (et) et.textContent = anio;
+    renderBannerArchivoCj();
+    showPage('equipos'); // arranca en Equipos para ver los participantes de esa edición
+    renderAll();
+    window.scrollTo(0, 0);
+  }, function(err){ toast('No se pudo leer el archivo (' + ((err && err.code) || 'error') + ')'); });
+  if (pr && pr.catch) pr.catch(function(){});
+}
 // Volver de una edición archivada a la edición ACTUAL (en vivo)
 function volverAEdicionActual(){
+  var eraTorneo = (_edicionArchivadaTipo === 'torneo');
   _edicionArchivada = null;
+  _edicionArchivadaTipo = null;
   _dataArchivo = null;
-  var ec = document.getElementById('anio-campajor');
-  if (ec) { var c = getEvento('campajor'); ec.textContent = (c && c.anio) || ''; }
-  dataCj = loadCj();
+  _dataTorneoArchivo = null;
+  if (eraTorneo) {
+    var et = document.getElementById('anio-torneo');
+    if (et) { var t = getEvento('torneo'); et.textContent = (t && t.anio) || ''; }
+    data = loadData(); setupSync();
+  } else {
+    var ec = document.getElementById('anio-campajor');
+    if (ec) { var c = getEvento('campajor'); ec.textContent = (c && c.anio) || ''; }
+    dataCj = loadCj();
+  }
   var b = document.getElementById('cj-archivo-banner'); if (b) b.parentNode.removeChild(b);
   document.body.style.paddingBottom = '';
   volverAJornadas();
@@ -1921,7 +1968,8 @@ function renderBannerArchivoCj(){
   var b = document.getElementById('cj-archivo-banner');
   if (!b) { b = document.createElement('div'); b.id = 'cj-archivo-banner'; document.body.appendChild(b); }
   b.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--gold,#ffc828);color:#1a1a1a;font-weight:800;font-size:13px;text-align:center;padding:9px 12px;box-shadow:0 -2px 10px rgba(0,0,0,.35);';
-  b.innerHTML = '📅 Estás viendo <b>CAMPAJOR ' + esc(_edicionArchivada) + '</b> — edición archivada (solo lectura) · '
+  var _ev = (_edicionArchivadaTipo === 'torneo') ? 'Torneo de Integración' : 'CAMPAJOR';
+  b.innerHTML = '📅 Estás viendo <b>' + _ev + ' ' + esc(_edicionArchivada) + '</b> — edición archivada (solo lectura) · '
     + '<span style="text-decoration:underline;cursor:pointer;" onclick="volverAEdicionActual()">Volver a la edición actual ›</span>';
   document.body.style.paddingBottom = '48px';
 }
@@ -1938,11 +1986,14 @@ function volverAJornadas() {
 function abrirEvento(id) {
   // salir de cualquier edición archivada que se estuviera viendo (volver a datos en vivo)
   if (_edicionArchivada) {
-    _edicionArchivada = null; _dataArchivo = null;
+    var _eraTorneo = (_edicionArchivadaTipo === 'torneo');
+    _edicionArchivada = null; _edicionArchivadaTipo = null; _dataArchivo = null; _dataTorneoArchivo = null;
     var _b = document.getElementById('cj-archivo-banner'); if (_b) _b.parentNode.removeChild(_b);
     document.body.style.paddingBottom = '';
     var _ec = document.getElementById('anio-campajor'); var _c = getEvento('campajor'); if (_ec && _c) _ec.textContent = _c.anio || '';
+    var _et = document.getElementById('anio-torneo'); var _t = getEvento('torneo'); if (_et && _t) _et.textContent = _t.anio || '';
     dataCj = loadCj();
+    if (_eraTorneo) { data = loadData(); setupSync(); }
   }
   currentEvento = id;
   if (id === 'torneo') {
@@ -3062,6 +3113,8 @@ var fbMaxPatrullasCj = 0; // proteccion anti-perdida: nunca guardar menos patrul
 // Un año (ej '2026') = estás viendo una edición pasada en SOLO LECTURA (desde campajor_ediciones/<anio>).
 var _edicionArchivada = null;
 var _dataArchivo = null; // dataCj de la edición archivada que se está viendo
+var _edicionArchivadaTipo = null; // 'campajor' (default) | 'torneo' — qué evento es la edición archivada abierta
+var _dataTorneoArchivo = null;    // data (torneo) de la edición archivada del torneo que se está viendo
 var CRONO_SAB_CJ = [
   ['06:30–11:00','Recepción y Postas (acreditación, banderines) — cada posta vive un tipo de oración'],
   ['11:00–13:00','Subcampos Santo Tomás (Perla·blanco), Santiago (Senda·verde), San Juan (Antorcha·rojo) y San Pedro (Red·azul): montar lugares + almuerzo'],
@@ -5739,7 +5792,7 @@ try { updateUserBadge(); } catch(e){}
 
 <!-- Update footer bar -->
 <div id="update-bar" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--navy2);border-top:1px solid var(--w20);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;">
-  <span style="font-size:11px;color:var(--w50);">v3.0 — Torneo 2026</span>
+  <span style="font-size:11px;color:var(--w50);">JORNADAS · M.J.J.S.XX.</span>
   <button onclick="actualizarApp()" style="background:var(--teal);color:var(--navy);border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;position:relative;">
     🔄 Actualizar
     <span id="update-dot" style="display:none;position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#ff4444;border-radius:50%;"></span>
