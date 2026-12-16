@@ -225,9 +225,14 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <button data-cj="funciones" id="navCjFunciones" onclick="showCj('funciones')" style="display:none;">🗂️ Staff</button>
     <button data-cj="organizacion" id="navCjOrganizacion" onclick="showCj('organizacion')" style="display:none;">🏗️ Organización</button>
     <button data-cj="finanzas" id="navCjFinanzas" onclick="showCj('finanzas')" style="display:none;">💰 Finanzas</button>
-    <button data-cj="llamados" id="navCjLlamados" onclick="showCj('llamados')" style="display:none;">📨 Llamados</button>
-    <button data-cj="seguimiento" id="navCjSeguimiento" onclick="showCj('seguimiento')" style="display:none;">📊 Seguimiento</button>
   </div>
+  <div class="nav-tabs" id="navTabsPlantel" style="display:none;">
+    <button onclick="volverAJornadas()" style="opacity:.85;">← Portada</button>
+    <button data-pl="llamados" id="navPlLlamados" onclick="showPlantel('llamados')" style="display:none;">📨 Llamados</button>
+    <button data-pl="seguimiento" id="navPlSeguimiento" onclick="showPlantel('seguimiento')">📊 Seguimiento</button>
+    <button data-pl="finanzas" id="navPlFinanzas" onclick="showPlantel('finanzas')" style="display:none;">💰 Finanzas General</button>
+  </div>
+  <button id="plantelBtn" onclick="abrirPlantel()" title="Coordinación del Plantel" style="display:none;background:rgba(0,230,118,.12);border:1px solid var(--neon-dim,#1f6b43);color:var(--neon);border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;margin-right:8px;">🧭 Coordinación</button>
   <div class="user-badge" id="userBadge" onclick="openLogin()">Entrar</div>
 </div>
 
@@ -1980,6 +1985,7 @@ function volverAJornadas() {
   document.getElementById('page-jornadas').classList.add('active');
   document.getElementById('navTabs').style.display = 'none';
   document.getElementById('navTabsCampajor').style.display = 'none';
+  var _np = document.getElementById('navTabsPlantel'); if (_np) _np.style.display = 'none';
   renderJornadasLanding();
   window.scrollTo(0, 0);
 }
@@ -1996,6 +2002,7 @@ function abrirEvento(id) {
     if (_eraTorneo) { data = loadData(); setupSync(); }
   }
   currentEvento = id;
+  var _np = document.getElementById('navTabsPlantel'); if (_np) _np.style.display = 'none';
   if (id === 'torneo') {
     document.getElementById('navTabs').style.display = 'flex';
     document.getElementById('navTabsCampajor').style.display = 'none';
@@ -2161,18 +2168,16 @@ function updateUserBadge() {
     finBtn.style.display = isAdmin() ? '' : 'none';
     if (!isAdmin() && finBtn.classList.contains('active')) showCj('reglamento');
   }
-  // Llamados: SOLO admin (sigilo - telefonos y estado del llamado al plantel J53).
-  var llamBtn = document.getElementById('navCjLlamados');
-  if (llamBtn) {
-    llamBtn.style.display = isAdmin() ? '' : 'none';
-    if (!isAdmin() && llamBtn.classList.contains('active')) showCj('reglamento');
-  }
-  // Seguimiento: admin (edita) y secretariado (solo lectura).
-  var segBtn = document.getElementById('navCjSeguimiento');
-  if (segBtn) {
-    segBtn.style.display = puedeVerSeguimiento() ? '' : 'none';
-    if (!puedeVerSeguimiento() && segBtn.classList.contains('active')) showCj('reglamento');
-  }
+  // COORDINACIÓN DEL PLANTEL (nivel movimiento, fuera de los eventos): botón en el header +
+  // barra propia. Visible para admin o secretariado. Llamados es admin-only (teléfonos);
+  // Seguimiento lo ven ambos; Finanzas General es admin-only (montos).
+  var plBtn = document.getElementById('plantelBtn');
+  if (plBtn) plBtn.style.display = puedeVerSeguimiento() ? '' : 'none';
+  var plLlam = document.getElementById('navPlLlamados'); if (plLlam) plLlam.style.display = isAdmin() ? '' : 'none';
+  // Finanzas General (padre): pendiente de construir — se mantiene oculta hasta entonces.
+  var plFin = document.getElementById('navPlFinanzas'); if (plFin) plFin.style.display = 'none';
+  // si dejó de tener acceso mientras estaba en la coordinación, volver a la portada
+  if (!puedeVerSeguimiento() && document.getElementById('navTabsPlantel') && document.getElementById('navTabsPlantel').style.display !== 'none') volverAJornadas();
 }
 function isAdmin() { return !_edicionArchivada && currentUser && currentUser.type === 'admin'; }
 function isSecretariado() { return !_edicionArchivada && currentUser && currentUser.type === 'secretariado'; }
@@ -4362,6 +4367,38 @@ function toggleAsistenciaSeg(rid, rosterIdx){
   saveSeguimientoCj(function(){ renderSeguimientoCj(); });
 }
 
+// ===== COORDINACIÓN DEL PLANTEL (nivel movimiento, fuera de los eventos) =====
+// Botón "🧭 Coordinación" del header → abre esta área con su propia barra (Llamados + Seguimiento,
+// y más adelante Finanzas General). Solo admin/secretariado. Reusa las mismas .page de siempre.
+function abrirPlantel(){
+  if(!puedeVerSeguimiento()){ return; } // solo admin o secretariado
+  // salir de cualquier edición archivada que se estuviera viendo
+  if(_edicionArchivada){
+    var _eraTor=(_edicionArchivadaTipo==='torneo');
+    _edicionArchivada=null; _edicionArchivadaTipo=null; _dataArchivo=null; _dataTorneoArchivo=null;
+    var _b=document.getElementById('cj-archivo-banner'); if(_b) _b.parentNode.removeChild(_b);
+    document.body.style.paddingBottom='';
+    dataCj=loadCj(); if(_eraTor){ data=loadData(); setupSync(); }
+  }
+  currentEvento='plantel';
+  document.getElementById('navTabs').style.display='none';
+  document.getElementById('navTabsCampajor').style.display='none';
+  document.getElementById('navTabsPlantel').style.display='flex';
+  showPlantel(isAdmin()?'llamados':'seguimiento');
+  window.scrollTo(0,0);
+}
+function showPlantel(name){
+  if(name==='llamados' && !isAdmin()) name='seguimiento';
+  if(name==='seguimiento' && !puedeVerSeguimiento()) return;
+  var pages=document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+  var pg=document.getElementById('page-cj-'+name); if(pg) pg.classList.add('active');
+  var btns=document.querySelectorAll('#navTabsPlantel button[data-pl]');
+  for(var j=0;j<btns.length;j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-pl')===name);
+  if(name==='llamados') renderLlamadosCj();
+  if(name==='seguimiento') renderSeguimientoCj();
+  window.scrollTo(0,0);
+}
 function showCj(name){
   var _staff = isAdmin() || isViewerUnlocked();
   if(!_staff && (name==='funciones'||name==='organizacion'||name==='cronograma'||name==='postas'||name==='yincanas')) name='reglamento';
