@@ -3946,9 +3946,15 @@ function loadLlamadosCj(cb){
   });
   if(pr && pr.catch) pr.catch(function(){});
 }
-function saveLlamadosCj(cb){
-  if(!isAdmin() || !fbReady || !llamadosCjRef || !_dataLlam) return;
-  llamadosCjRef.set(_dataLlam).then(function(){ if(cb) cb(); }).catch(function(){ toast('Error al guardar (revisar reglas de campajor_llamados)'); });
+function saveLlamadosCj(cb, errCb){
+  if(!isAdmin() || !fbReady || !llamadosCjRef || !_dataLlam){
+    alert('No se pudo guardar: entrá como admin (botón "Entrar") antes de marcar los llamados.');
+    if(errCb) errCb(); return;
+  }
+  llamadosCjRef.set(_dataLlam).then(function(){ if(cb) cb(); }).catch(function(e){
+    alert('No se pudo guardar el estado del llamado.\n\nProbá: 1) tocar "🔄 Actualizar" abajo para traer la última versión, y 2) volver a entrar como admin (botón "Entrar").\n\nDetalle: '+((e&&e.code)||'error'));
+    if(errCb) errCb();
+  });
 }
 function renderLlamadosCj(){
   if(!isAdmin()) return;
