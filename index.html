@@ -211,6 +211,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <button onclick="showPage('goleadores')">Goleadores</button>
     <button onclick="showPage('campeones')">🏆 Campeones</button>
     <button onclick="showPage('reglamento')">Reglamento</button>
+    <button id="navTorFinanzas" onclick="showPage('finanzas')" style="display:none;">💰 Finanzas</button>
   </div>
   <div class="nav-tabs" id="navTabsCampajor" style="display:none;">
     <button onclick="volverAJornadas()" style="opacity:.85;">← Eventos</button>
@@ -231,7 +232,8 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <button onclick="volverAJornadas()" style="opacity:.85;">← Portada</button>
     <button data-pl="llamados" id="navPlLlamados" onclick="showPlantel('llamados')" style="display:none;">📨 Llamados</button>
     <button data-pl="seguimiento" id="navPlSeguimiento" onclick="showPlantel('seguimiento')">📊 Seguimiento</button>
-    <button data-pl="finanzas" id="navPlFinanzas" onclick="showPlantel('finanzas')" style="display:none;">💰 Finanzas General</button>
+    <button data-pl="plfinanzas" id="navPlFinanzas" onclick="showPlantel('plfinanzas')" style="display:none;">💰 Finanzas General</button>
+    <button data-pl="accesos" id="navPlAccesos" onclick="showPlantel('accesos')" style="display:none;">👥 Accesos</button>
   </div>
   <button id="plantelBtn" onclick="abrirPlantel()" title="Coordinación del Plantel" style="display:none;background:rgba(0,230,118,.12);border:1px solid var(--neon-dim,#1f6b43);color:var(--neon);border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;margin-right:8px;">🧭 Coordinación</button>
   <div class="user-badge" id="userBadge" onclick="openLogin()">Entrar</div>
@@ -772,26 +774,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 <div class="page" id="page-cj-funciones">
   <div class="section-page" style="max-width:1180px;">
     <div class="section-title">🗂️ Staff · Manual de Funciones</div>
-
-    <div class="card" id="cj-accesos-staff" style="display:none;border:1px solid var(--gold-dim);">
-      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;">🔐 Accesos de Staff · solo admin</div>
-      <p style="font-size:12px;color:var(--w50);margin-top:6px;">Creá un login para otra persona del plantel: va a poder editar todo, igual que vos. Elegís vos el nombre y la contraseña.</p>
-      <div class="form-group" style="margin-top:10px;"><label>Nombre</label><input type="text" id="cj-acceso-nombre" placeholder="Ej: Massi"></div>
-      <div class="form-group"><label>Email</label><input type="email" id="cj-acceso-email" placeholder="correo@ejemplo.com"></div>
-      <div class="form-group"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="cj-acceso-pass" placeholder="••••••"></div>
-      <button class="btn btn-primary btn-sm" onclick="crearAccesoStaffCj()">+ Crear acceso</button>
-      <div id="cj-accesos-staff-list" style="margin-top:12px;"></div>
-    </div>
-
-    <div class="card" id="cj-accesos-secre" style="display:none;border:1px solid var(--teal);">
-      <div style="font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:1px;">📊 Accesos de Secretariado · solo admin</div>
-      <p style="font-size:12px;color:var(--w50);margin-top:6px;">Creá un login de <b>solo lectura</b> para el secretariado: ve el tablero de seguimiento (tareas, reuniones, asistencia, finanzas y llamados) pero <b>no modifica nada</b>. Elegís vos el nombre y la contraseña.</p>
-      <div class="form-group" style="margin-top:10px;"><label>Nombre</label><input type="text" id="cj-secre-nombre" placeholder="Ej: Secretariado J53"></div>
-      <div class="form-group"><label>Email</label><input type="email" id="cj-secre-email" placeholder="correo@ejemplo.com"></div>
-      <div class="form-group"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="cj-secre-pass" placeholder="••••••"></div>
-      <button class="btn btn-secondary btn-sm" onclick="crearAccesoSecreCj()">+ Crear acceso de secretariado</button>
-      <div id="cj-accesos-secre-list" style="margin-top:12px;"></div>
-    </div>
+    <p style="color:var(--w50);font-size:12px;margin-bottom:14px;">Quién ocupa cada puesto en <b>esta actividad</b> (CAMPAJOR). Los accesos de usuarios del plantel se gestionan en <b>🧭 Coordinación → 👥 Accesos</b>.</p>
 
     <div class="card" style="border:1px dashed var(--w30);">
       <div style="font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:1px;">👑 Nuestro equipo · cada uno guarda una parte del Tesoro</div>
@@ -1151,6 +1134,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <div class="section-title">💰 Finanzas · Solo Admin</div>
     <p style="color:var(--w50);font-size:12.5px;margin-bottom:14px;">Ingresos, egresos y presupuesto del CAMPAJOR. Solo vos y los accesos de staff que crees ven esta pestaña.</p>
 
+    <div id="cj-fin-asignado"></div>
     <div id="cj-fin-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;"></div>
 
     <div class="card">
@@ -1184,6 +1168,106 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <div class="card">
       <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📋 Movimientos</div>
       <div id="cj-fin-movimientos-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ PAGE: FINANZAS DEL TORNEO (torneo_finanzas · SOLO ADMIN) ═══ -->
+<div class="page" id="page-finanzas">
+  <div class="section-page" style="max-width:1020px;">
+    <div class="section-title">💰 Finanzas · Torneo</div>
+    <p style="color:var(--w50);font-size:12.5px;margin-bottom:14px;">Ingresos, egresos y presupuesto del Torneo. Solo vos y los accesos de staff admin ven esta pestaña.</p>
+
+    <div id="tor-fin-asignado"></div>
+    <div id="tor-fin-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;"></div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">➕ Cargar movimiento</div>
+      <div class="form-group"><label>Tipo</label><select id="tor-fin-tipo"><option value="ingreso">💚 Ingreso</option><option value="egreso">🔻 Egreso</option></select></div>
+      <div class="form-group"><label>Categoría</label><input type="text" id="tor-fin-categoria" placeholder="Ej: Inscripciones, Arbitraje, Premios..." list="tor-fin-categorias-dl"><datalist id="tor-fin-categorias-dl"></datalist></div>
+      <div class="form-group"><label>Descripción</label><input type="text" id="tor-fin-desc" placeholder="Ej: Pago de canchas"></div>
+      <div class="form-group"><label>Monto (Gs.)</label><input type="number" id="tor-fin-monto" placeholder="0"></div>
+      <div class="form-group"><label>Fecha</label><input type="date" id="tor-fin-fecha"></div>
+      <button class="btn btn-primary btn-sm" onclick="agregarMovFinTor()">+ Agregar</button>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">🎯 Presupuesto por categoría</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <input type="text" id="tor-fin-presu-categoria" placeholder="Categoría" list="tor-fin-categorias-dl" style="flex:1;min-width:140px;padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;">
+        <input type="number" id="tor-fin-presu-monto" placeholder="Monto planificado" style="flex:1;min-width:140px;padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;">
+        <button class="btn btn-secondary btn-sm" onclick="agregarPresupuestoTor()">+ Guardar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📊 Planificado vs. gastado por categoría</div>
+      <div id="tor-fin-categorias-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📋 Movimientos</div>
+      <div id="tor-fin-movimientos-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ PAGE: FINANZAS GENERAL DEL PLANTEL (PADRE · plantel_finanzas · admin + secretariado) ═══ -->
+<div class="page" id="page-cj-plfinanzas">
+  <div class="section-page" style="max-width:1120px;">
+    <div class="section-title">💰 Finanzas General · Plantel</div>
+    <p style="color:var(--w50);font-size:12.5px;margin-bottom:6px;">La caja madre del plantel: suma <b>automáticamente</b> los ingresos y egresos de cada evento (CAMPAJOR + Torneo) y reparte fondos a cada uno. <span id="pl-fin-sub" style="color:var(--teal);"></span></p>
+
+    <div id="pl-fin-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 16px;"></div>
+
+    <div class="card"><div id="pl-fin-eventos"></div></div>
+
+    <div id="pl-fin-charts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;margin:4px 0 16px;"></div>
+
+    <div class="card"><div id="pl-fin-asign"></div></div>
+
+    <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px;">🧭 Caja general del plantel</div>
+    <p style="color:var(--w50);font-size:11.5px;margin-bottom:10px;">Plata del plantel que no es de un evento puntual (rifas, aportes generales, etc.). También entra en la suma de arriba.</p>
+    <div id="pl-fin-caja" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px;"></div>
+    <div class="card"><div id="pl-fin-movs"></div></div>
+
+  </div>
+</div>
+
+<!-- ═══ PAGE: ACCESOS (Coordinación del plantel · SOLO ADMIN) ═══ -->
+<div class="page" id="page-cj-accesos">
+  <div class="section-page" style="max-width:1020px;">
+    <div class="section-title">👥 Accesos · Usuarios del plantel</div>
+    <p style="color:var(--w50);font-size:12.5px;margin-bottom:10px;">Creá accesos para que otras personas acompañen el proceso del plantel (vale para todas las actividades, no solo CAMPAJOR). <b>Nunca</b> se comparten contraseñas por acá: vos elegís el nombre y la clave de cada uno, y se los pasás junto con el link.</p>
+    <div class="card" style="border:1px solid var(--neon-dim);background:rgba(0,230,118,.06);">
+      <div style="font-size:12px;color:var(--neon);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">🔗 Link de la app para compartir</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <code style="font-size:14px;color:var(--white);background:var(--navy);padding:6px 10px;border-radius:8px;border:1px solid var(--w30);">https://jornadas-cop.pages.dev</code>
+        <button class="btn btn-secondary btn-sm" onclick="copiarLinkApp()">📋 Copiar</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--w50);margin-top:8px;">Cada persona entra al link, toca <b>«Entrar»</b> e ingresa el email y la contraseña que vos le creaste acá abajo.</p>
+    </div>
+
+    <div class="card" id="cj-accesos-staff" style="display:none;border:1px solid var(--gold-dim);">
+      <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;">🔐 Accesos de Staff · solo admin</div>
+      <p style="font-size:12px;color:var(--w50);margin-top:6px;">Login con acceso <b>completo</b> (edita todo, igual que vos). Para coordinadores y apoyo que van a cargar/editar. Elegís vos el nombre y la contraseña.</p>
+      <div class="form-group" style="margin-top:10px;"><label>Nombre</label><input type="text" id="cj-acceso-nombre" placeholder="Ej: Alma, Hugo, Laura"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="cj-acceso-email" placeholder="correo@ejemplo.com"></div>
+      <div class="form-group"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="cj-acceso-pass" placeholder="••••••"></div>
+      <button class="btn btn-primary btn-sm" onclick="crearAccesoStaffCj()">+ Crear acceso</button>
+      <div id="cj-accesos-staff-list" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card" id="cj-accesos-secre" style="display:none;border:1px solid var(--teal);">
+      <div style="font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:1px;">📊 Accesos de Secretariado · solo admin</div>
+      <p style="font-size:12px;color:var(--w50);margin-top:6px;">Login de <b>solo lectura</b>: ve el tablero de seguimiento (tareas, reuniones, asistencia, finanzas y llamados) pero <b>no modifica nada</b>. Elegís vos el nombre y la contraseña.</p>
+      <div class="form-group" style="margin-top:10px;"><label>Nombre</label><input type="text" id="cj-secre-nombre" placeholder="Ej: Secretariado J53"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="cj-secre-email" placeholder="correo@ejemplo.com"></div>
+      <div class="form-group"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="cj-secre-pass" placeholder="••••••"></div>
+      <button class="btn btn-secondary btn-sm" onclick="crearAccesoSecreCj()">+ Crear acceso de secretariado</button>
+      <div id="cj-accesos-secre-list" style="margin-top:12px;"></div>
     </div>
 
   </div>
@@ -1540,6 +1624,8 @@ var edicionesCjRef = null; // nodo campajor_ediciones (fotos congeladas de edici
 var llamadosCjRef = null; // nodo campajor_llamados (llamado al plantel J53 con telefonos: SOLO admin - sigilo)
 var seguimientoCjRef = null; // nodo campajor_seguimiento (tareas/reuniones/asistencia/resumen llamados SIN PII: admin+secretariado leen, admin escribe)
 var torneoEdicionesRef = null; // nodo torneo_ediciones (fotos congeladas del torneo por anio: lectura publica, SIN PII - se archiva el nodo 'publico')
+var torneoFinRef = null; // nodo torneo_finanzas (ingresos/egresos/presupuesto del Torneo: admin escribe, admin+secretariado leen)
+var plantelFinRef = null; // nodo plantel_finanzas (PADRE: caja general del plantel + asignaciones a cada evento; admin escribe, admin+secretariado leen)
 
 try {
   firebase.initializeApp(firebaseConfig);
@@ -1554,6 +1640,8 @@ try {
   llamadosCjRef = db.ref('campajor_llamados'); // llamado al plantel J53 con telefonos (SOLO admin - requiere reglas RTDB publicadas)
   seguimientoCjRef = db.ref('campajor_seguimiento'); // tareas/reuniones/asistencia + resumen de llamados sin PII (admin+secretariado leen)
   torneoEdicionesRef = db.ref('torneo_ediciones'); // fotos congeladas del torneo por anio (lectura publica, SIN PII)
+  torneoFinRef = db.ref('torneo_finanzas'); // finanzas del Torneo (admin escribe, admin+secretariado leen)
+  plantelFinRef = db.ref('plantel_finanzas'); // PADRE: caja general del plantel + asignaciones a eventos (admin escribe, admin+secretariado leen)
   fbReady = firebaseConfig.apiKey !== 'PEGAR_AQUI';
 } catch(e) { console.log('Firebase no configurado, usando localStorage'); }
 
@@ -2026,11 +2114,17 @@ function showPage(name) {
   var btns = document.querySelectorAll('#navTabs button');
   var names = ['inicio','inscripcion','equipos','fixture','goleadores','campeones','reglamento'];
   for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', names[i] === name);
+  var tf=document.getElementById('navTorFinanzas'); if(tf) tf.classList.toggle('active', name==='finanzas');
   if (name === 'equipos') renderEquipos();
   if (name === 'fixture') renderFixture();
   if (name === 'goleadores') renderGoleadores();
   if (name === 'campeones') renderCampeones();
   if (name === 'inscripcion') resetInscripcionForm();
+  if (name === 'finanzas') {
+    if (!isAdmin()) { showPage('inicio'); return; }
+    document.getElementById('tor-fin-fecha').value = document.getElementById('tor-fin-fecha').value || new Date().toISOString().slice(0,10);
+    renderFinanzasTor();
+  }
 }
 
 // AUTH
@@ -2171,14 +2265,22 @@ function updateUserBadge() {
     finBtn.style.display = isAdmin() ? '' : 'none';
     if (!isAdmin() && finBtn.classList.contains('active')) showCj('reglamento');
   }
+  // Finanzas del Torneo: SOLO admin (igual que la del CAMPAJOR).
+  var torFinBtn = document.getElementById('navTorFinanzas');
+  if (torFinBtn) {
+    torFinBtn.style.display = isAdmin() ? '' : 'none';
+    if (!isAdmin() && torFinBtn.classList.contains('active')) showPage('inicio');
+  }
   // COORDINACIÓN DEL PLANTEL (nivel movimiento, fuera de los eventos): botón en el header +
   // barra propia. Visible para admin o secretariado. Llamados es admin-only (teléfonos);
   // Seguimiento lo ven ambos; Finanzas General es admin-only (montos).
   var plBtn = document.getElementById('plantelBtn');
   if (plBtn) plBtn.style.display = puedeVerSeguimiento() ? '' : 'none';
   var plLlam = document.getElementById('navPlLlamados'); if (plLlam) plLlam.style.display = isAdmin() ? '' : 'none';
-  // Finanzas General (padre): pendiente de construir — se mantiene oculta hasta entonces.
-  var plFin = document.getElementById('navPlFinanzas'); if (plFin) plFin.style.display = 'none';
+  // Finanzas General (padre): la ven admin y secretariado (el secretariado, solo lectura).
+  var plFin = document.getElementById('navPlFinanzas'); if (plFin) plFin.style.display = puedeVerSeguimiento() ? '' : 'none';
+  // Accesos (crear usuarios del plantel): SOLO admin.
+  var plAcc = document.getElementById('navPlAccesos'); if (plAcc) plAcc.style.display = isAdmin() ? '' : 'none';
   // si dejó de tener acceso mientras estaba en la coordinación, volver a la portada
   if (!puedeVerSeguimiento() && document.getElementById('navTabsPlantel') && document.getElementById('navTabsPlantel').style.display !== 'none') volverAJornadas();
 }
@@ -3758,6 +3860,8 @@ function renderFinanzasCj(){
     _pintarCategoriasFinanzasCj(d);
     _pintarMovimientosFinanzasCj(d);
     _actualizarDatalistCategoriasCj(d);
+    var egr=0; d.movimientos.forEach(function(m){ if(m.tipo==='egreso')egr+=Number(m.monto)||0; });
+    _pintarAsignadoEvento('cj-fin-asignado','campajor',egr);
   });
 }
 function _pintarResumenFinanzasCj(d){
@@ -3856,6 +3960,300 @@ function quitarPresupuestoCj(idx){
   if(!confirm('¿Quitar esta categoría del presupuesto?'))return;
   _dataFin.presupuesto.splice(idx,1);
   saveFinanzasCj(function(){ renderFinanzasCj(); toast('Quitado'); });
+}
+
+// ===== FINANZAS: helpers compartidos (generadores de HTML puros, sin IDs) =====
+function _finChipFin(lbl,val,col){ return '<div style="flex:1 1 110px;background:var(--navy);border:1px solid var(--w30);border-left:3px solid '+col+';border-radius:9px;padding:8px 10px;"><div style="font-size:10.5px;color:var(--w50);text-transform:uppercase;letter-spacing:.3px;">'+lbl+'</div><div style="font-size:15px;font-weight:900;color:'+col+';margin-top:2px;">'+val+'</div></div>'; }
+function _finTilesHTML(d){
+  var ing=0,egr=0; (d.movimientos||[]).forEach(function(m){ if(m.tipo==='ingreso')ing+=Number(m.monto)||0; else egr+=Number(m.monto)||0; });
+  var saldo=ing-egr;
+  return '<div class="card" style="text-align:center;border-left:3px solid var(--neon);margin-bottom:0;"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">Ingresos</div><div style="font-size:18px;font-weight:900;color:var(--neon);margin-top:4px;">'+_fmtGsCj(ing)+'</div></div>'
+    + '<div class="card" style="text-align:center;border-left:3px solid var(--danger,#ff5a5a);margin-bottom:0;"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">Egresos</div><div style="font-size:18px;font-weight:900;color:var(--danger,#ff5a5a);margin-top:4px;">'+_fmtGsCj(egr)+'</div></div>'
+    + '<div class="card" style="text-align:center;border-left:3px solid var(--gold);margin-bottom:0;"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">Saldo</div><div style="font-size:18px;font-weight:900;color:'+(saldo>=0?'var(--gold)':'var(--danger,#ff5a5a)')+';margin-top:4px;">'+_fmtGsCj(saldo)+'</div></div>';
+}
+function _finCategoriasHTML(d, quitarFn, admin){
+  var cats={};
+  (d.presupuesto||[]).forEach(function(p){ if(!cats[p.categoria]) cats[p.categoria]={planificado:0,gastado:0}; cats[p.categoria].planificado += Number(p.monto)||0; });
+  (d.movimientos||[]).forEach(function(m){ if(m.tipo==='egreso'){ if(!cats[m.categoria]) cats[m.categoria]={planificado:0,gastado:0}; cats[m.categoria].gastado += Number(m.monto)||0; } });
+  var keys=Object.keys(cats);
+  if(!keys.length) return '<p style="color:var(--w50);font-size:12px;">Todavía no hay categorías cargadas.</p>';
+  return keys.sort().map(function(cat){
+    var c=cats[cat];
+    var idx=(d.presupuesto||[]).findIndex(function(p){return p.categoria===cat;});
+    var pct = c.planificado>0 ? Math.round(c.gastado/c.planificado*100) : (c.gastado>0?100:0);
+    var pasado = c.planificado>0 && c.gastado>c.planificado;
+    var barColor = pasado ? 'var(--danger,#ff5a5a)' : 'var(--neon)';
+    return '<div style="padding:8px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;"><span style="flex:1;">'+esc(cat)+'</span><span style="white-space:nowrap;">'+_fmtGsCj(c.gastado)+' / '+_fmtGsCj(c.planificado)+'</span>'+((admin&&idx>=0)?'<span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" onclick="'+quitarFn+'('+idx+')" title="Quitar del presupuesto">×</span>':'')+'</div>'
+      + '<div style="background:var(--navy3,#121a42);border-radius:8px;height:8px;margin-top:5px;overflow:hidden;"><div style="width:'+Math.min(pct,100)+'%;height:100%;background:'+barColor+';"></div></div>'
+      + (pasado?'<div style="font-size:11px;color:var(--danger,#ff5a5a);margin-top:3px;">⚠️ Te pasaste por '+_fmtGsCj(c.gastado-c.planificado)+'</div>':'')
+      + '</div>';
+  }).join('');
+}
+function _finMovimientosHTML(d, quitarFn, admin){
+  if(!(d.movimientos||[]).length) return '<p style="color:var(--w50);font-size:12px;">Todavía no hay movimientos cargados.</p>';
+  var ordenados = d.movimientos.slice().sort(function(a,b){ return (b.fecha||'')<(a.fecha||'')?-1:1; });
+  return ordenados.map(function(m){
+    var color = m.tipo==='ingreso' ? 'var(--neon)' : 'var(--danger,#ff5a5a)';
+    var signo = m.tipo==='ingreso' ? '+' : '−';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));">'
+      + '<div style="flex:1;"><b>'+esc(m.categoria||'(sin categoría)')+'</b>'+(m.descripcion?' <span style="color:var(--w50);font-size:12px;">— '+esc(m.descripcion)+'</span>':'')+'<div style="font-size:11px;color:var(--w50);">'+esc(m.fecha||'')+'</div></div>'
+      + '<div style="font-weight:800;color:'+color+';white-space:nowrap;">'+signo+' '+_fmtGsCj(m.monto)+'</div>'
+      + (admin?'<span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" onclick="'+quitarFn+'(\''+m.id+'\')">×</span>':'')
+      + '</div>';
+  }).join('');
+}
+// Tarjeta "fondo asignado por el plantel" dentro de la finanzas de un evento (lee plantel_finanzas.asignaciones)
+function _pintarAsignadoEvento(contId, evento, gastado){
+  var cont=document.getElementById(contId); if(!cont) return;
+  if(!fbReady || !plantelFinRef){ cont.innerHTML=''; return; }
+  var pr=plantelFinRef.child('asignaciones').once('value', function(snap){
+    var arr=snap.val()||[]; var total=0;
+    (arr.length?arr:[]).forEach(function(a){ if(a && a.evento===evento) total+=Number(a.monto)||0; });
+    if(!total){ cont.innerHTML='<div class="card" style="margin-bottom:16px;border-left:3px solid var(--w30);"><div style="font-size:12px;color:var(--w50);">💰 El plantel todavía no asignó un fondo a este evento. Se carga desde <b>🧭 Coordinación → 💰 Finanzas General</b>.</div></div>'; return; }
+    var disp=total-(gastado||0);
+    var pct=total>0?Math.min(100,Math.round(((gastado||0)/total)*100)):0;
+    var over=(gastado||0)>total;
+    cont.innerHTML='<div class="card" style="margin-bottom:16px;border-left:3px solid var(--gold);">'
+      +'<div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">💰 Fondo asignado por el plantel</div>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;">'
+      + _finChipFin('Asignado', _fmtGsCj(total),'var(--gold)')
+      + _finChipFin('Gastado', _fmtGsCj(gastado||0),'var(--danger,#ff5a5a)')
+      + _finChipFin('Disponible', _fmtGsCj(disp), disp>=0?'var(--neon)':'var(--danger,#ff5a5a)')
+      +'</div>'
+      +'<div style="background:var(--navy);border-radius:7px;height:10px;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:'+(over?'var(--danger,#ff5a5a)':'var(--neon)')+';"></div></div>'
+      + (over?'<div style="font-size:11px;color:var(--danger,#ff5a5a);margin-top:4px;">⚠️ Te pasaste del fondo asignado por '+_fmtGsCj((gastado||0)-total)+'</div>':'')
+      +'</div>';
+  }, function(){ cont.innerHTML=''; });
+  if(pr && pr.catch) pr.catch(function(){});
+}
+
+// ===== FINANZAS DEL TORNEO (torneo_finanzas) — mismo modelo que la del CAMPAJOR =====
+var _dataFinTor = null;
+function loadFinanzasTor(cb){
+  if(!fbReady || !torneoFinRef){ cb({movimientos:[], presupuesto:[]}); return; }
+  var pr = torneoFinRef.once('value', function(snap){
+    var v=snap.val()||{}; _dataFinTor={ movimientos:v.movimientos||[], presupuesto:v.presupuesto||[] }; cb(_dataFinTor);
+  }, function(err){ var p=(err&&err.code==='PERMISSION_DENIED')||/permission_denied/i.test((err&&err.message)||''); cb(null,p?'permiso':'error'); });
+  if(pr && pr.catch) pr.catch(function(){});
+}
+function saveFinanzasTor(cb){
+  if(!isAdmin() || !fbReady || !torneoFinRef || !_dataFinTor) return;
+  torneoFinRef.set(_dataFinTor).then(function(){ if(cb) cb(); }).catch(function(){ toast('Error al guardar (revisar reglas de torneo_finanzas)'); });
+}
+function renderFinanzasTor(){
+  if(!isAdmin()) return;
+  loadFinanzasTor(function(d, err){
+    if(!d){
+      document.getElementById('tor-fin-resumen').innerHTML='<p style="color:var(--danger,#ff5a5a);font-size:12px;grid-column:1/-1;">'+(err==='permiso'?'Faltan publicar las reglas de Firebase (nodo <code>torneo_finanzas</code>).':'Error al leer finanzas.')+'</p>';
+      document.getElementById('tor-fin-categorias-list').innerHTML=''; document.getElementById('tor-fin-movimientos-list').innerHTML='';
+      var a=document.getElementById('tor-fin-asignado'); if(a)a.innerHTML=''; return;
+    }
+    document.getElementById('tor-fin-resumen').innerHTML=_finTilesHTML(d);
+    document.getElementById('tor-fin-categorias-list').innerHTML=_finCategoriasHTML(d,'quitarPresupuestoTor',true);
+    document.getElementById('tor-fin-movimientos-list').innerHTML=_finMovimientosHTML(d,'quitarMovFinTor',true);
+    var set={}; d.movimientos.forEach(function(m){ if(m.categoria)set[m.categoria]=1; }); d.presupuesto.forEach(function(p){ if(p.categoria)set[p.categoria]=1; });
+    var dl=document.getElementById('tor-fin-categorias-dl'); if(dl) dl.innerHTML=Object.keys(set).sort().map(function(c){ return '<option value="'+esc(c)+'">'; }).join('');
+    var egr=0; d.movimientos.forEach(function(m){ if(m.tipo==='egreso')egr+=Number(m.monto)||0; });
+    _pintarAsignadoEvento('tor-fin-asignado','torneo',egr);
+  });
+}
+function agregarMovFinTor(){
+  if(!isAdmin())return;
+  var categoria=document.getElementById('tor-fin-categoria').value.trim();
+  var monto=Number(document.getElementById('tor-fin-monto').value);
+  if(!categoria){toast('Poné una categoría');return;}
+  if(!monto || monto<=0){toast('Poné un monto válido');return;}
+  if(!_dataFinTor) _dataFinTor={movimientos:[],presupuesto:[]};
+  _dataFinTor.movimientos.push({ id:'m'+Date.now()+Math.floor(Math.random()*1000), tipo:document.getElementById('tor-fin-tipo').value,
+    categoria:categoria, descripcion:document.getElementById('tor-fin-desc').value.trim(), monto:monto,
+    fecha:document.getElementById('tor-fin-fecha').value || new Date().toISOString().slice(0,10) });
+  saveFinanzasTor(function(){ document.getElementById('tor-fin-categoria').value=''; document.getElementById('tor-fin-desc').value=''; document.getElementById('tor-fin-monto').value=''; toast('Movimiento agregado'); renderFinanzasTor(); });
+}
+function quitarMovFinTor(id){
+  if(!isAdmin() || !_dataFinTor) return;
+  if(!confirm('¿Eliminar este movimiento?'))return;
+  _dataFinTor.movimientos=_dataFinTor.movimientos.filter(function(m){return m.id!==id;});
+  saveFinanzasTor(function(){ renderFinanzasTor(); toast('Eliminado'); });
+}
+function agregarPresupuestoTor(){
+  if(!isAdmin())return;
+  var categoria=document.getElementById('tor-fin-presu-categoria').value.trim();
+  var monto=Number(document.getElementById('tor-fin-presu-monto').value);
+  if(!categoria){toast('Poné una categoría');return;}
+  if(!monto || monto<=0){toast('Poné un monto válido');return;}
+  if(!_dataFinTor) _dataFinTor={movimientos:[],presupuesto:[]};
+  var idx=_dataFinTor.presupuesto.findIndex(function(p){return p.categoria===categoria;});
+  if(idx>=0) _dataFinTor.presupuesto[idx].monto=monto; else _dataFinTor.presupuesto.push({categoria:categoria, monto:monto});
+  saveFinanzasTor(function(){ document.getElementById('tor-fin-presu-categoria').value=''; document.getElementById('tor-fin-presu-monto').value=''; toast('Presupuesto guardado'); renderFinanzasTor(); });
+}
+function quitarPresupuestoTor(idx){
+  if(!isAdmin() || !_dataFinTor) return;
+  if(!confirm('¿Quitar esta categoría del presupuesto?'))return;
+  _dataFinTor.presupuesto.splice(idx,1);
+  saveFinanzasTor(function(){ renderFinanzasTor(); toast('Quitado'); });
+}
+
+// ===== FINANZAS GENERAL DEL PLANTEL (PADRE) — consolida eventos + asigna presupuesto =====
+// plantel_finanzas: { movimientos:[...caja general del plantel...], asignaciones:[{evento,monto,nota}] }
+// El PADRE suma automáticamente ingresos/egresos de CAMPAJOR + Torneo + su propia caja.
+var _dataPlFin = null;
+var EVENTOS_FIN = [{key:'campajor', nom:'🏕️ CAMPAJOR'}, {key:'torneo', nom:'🏆 Torneo'}];
+function loadPlFinanzas(cb){
+  if(!fbReady || !plantelFinRef){ cb({movimientos:[], asignaciones:[]}); return; }
+  var pr = plantelFinRef.once('value', function(snap){
+    var v=snap.val()||{}; _dataPlFin={ movimientos:v.movimientos||[], asignaciones:v.asignaciones||[] }; cb(_dataPlFin);
+  }, function(err){ var p=(err&&err.code==='PERMISSION_DENIED')||/permission_denied/i.test((err&&err.message)||''); cb(null,p?'permiso':'error'); });
+  if(pr && pr.catch) pr.catch(function(){});
+}
+function savePlFinanzas(cb){
+  if(!isAdmin() || !fbReady || !plantelFinRef || !_dataPlFin) return;
+  plantelFinRef.set(_dataPlFin).then(function(){ if(cb) cb(); }).catch(function(){ toast('Error al guardar (revisar reglas de plantel_finanzas)'); });
+}
+function _sumasFin(d){ var i=0,e=0; (d&&d.movimientos||[]).forEach(function(m){ if(m.tipo==='ingreso')i+=Number(m.monto)||0; else e+=Number(m.monto)||0; }); return {ing:i,egr:e,saldo:i-e}; }
+function renderPlFinanzasCj(){
+  if(!puedeVerSeguimiento()) return;
+  var admin=isAdmin();
+  var sub=document.getElementById('pl-fin-sub'); if(sub) sub.textContent=isSecretariado()?'· Secretariado (solo lectura)':'';
+  loadPlFinanzas(function(pl, errP){
+    if(!pl){
+      document.getElementById('pl-fin-resumen').innerHTML='<p style="color:var(--danger,#ff5a5a);grid-column:1/-1;font-size:12px;">'+(errP==='permiso'?'Faltan publicar las reglas de Firebase (nodo <code>plantel_finanzas</code>).':'Error al leer la Finanzas General.')+'</p>';
+      ['pl-fin-eventos','pl-fin-charts','pl-fin-asign','pl-fin-caja','pl-fin-movs'].forEach(function(id){ var e=document.getElementById(id); if(e)e.innerHTML=''; });
+      return;
+    }
+    loadFinanzasCj(function(camp){
+      loadFinanzasTor(function(tor){
+        _pintarPlFinanzas(pl, camp||{movimientos:[],presupuesto:[]}, tor||{movimientos:[],presupuesto:[]}, admin);
+      });
+    });
+  });
+}
+function _pintarPlFinanzas(pl, camp, tor, admin){
+  var sC=_sumasFin(camp), sT=_sumasFin(tor), sP=_sumasFin(pl);
+  var totIng=sC.ing+sT.ing+sP.ing, totEgr=sC.egr+sT.egr+sP.egr, totSaldo=totIng-totEgr;
+  // 1) resumen consolidado
+  document.getElementById('pl-fin-resumen').innerHTML=
+    '<div class="card" style="text-align:center;border-left:3px solid var(--neon);margin-bottom:0;"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">Ingresos (todo)</div><div style="font-size:18px;font-weight:900;color:var(--neon);margin-top:4px;">'+_fmtGsCj(totIng)+'</div></div>'
+    +'<div class="card" style="text-align:center;border-left:3px solid var(--danger,#ff5a5a);margin-bottom:0;"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">Egresos (todo)</div><div style="font-size:18px;font-weight:900;color:var(--danger,#ff5a5a);margin-top:4px;">'+_fmtGsCj(totEgr)+'</div></div>'
+    +'<div class="card" style="text-align:center;border-left:3px solid var(--gold);margin-bottom:0;"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">Saldo consolidado</div><div style="font-size:18px;font-weight:900;color:'+(totSaldo>=0?'var(--gold)':'var(--danger,#ff5a5a)')+';margin-top:4px;">'+_fmtGsCj(totSaldo)+'</div></div>';
+  // 2) desglose por actividad (auto)
+  var filas=[{nom:'🏕️ CAMPAJOR',s:sC},{nom:'🏆 Torneo',s:sT},{nom:'🧭 Caja del plantel',s:sP}];
+  document.getElementById('pl-fin-eventos').innerHTML='<div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">🧮 Suma automática por actividad</div>'
+    +'<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:340px;">'
+    +'<tr style="color:var(--w50);text-align:right;"><th style="text-align:left;padding:4px 6px;">Actividad</th><th style="padding:4px 6px;">Ingresos</th><th style="padding:4px 6px;">Egresos</th><th style="padding:4px 6px;">Saldo</th></tr>'
+    + filas.map(function(f){ return '<tr style="border-top:1px solid rgba(255,255,255,.1);text-align:right;"><td style="text-align:left;padding:6px;font-weight:700;">'+f.nom+'</td><td style="padding:6px;color:var(--neon);">'+_fmtGsCj(f.s.ing)+'</td><td style="padding:6px;color:var(--danger,#ff5a5a);">'+_fmtGsCj(f.s.egr)+'</td><td style="padding:6px;font-weight:800;color:'+(f.s.saldo>=0?'var(--gold)':'var(--danger,#ff5a5a)')+';">'+_fmtGsCj(f.s.saldo)+'</td></tr>'; }).join('')
+    +'<tr style="border-top:2px solid var(--gold);text-align:right;font-weight:900;"><td style="text-align:left;padding:6px;">TOTAL</td><td style="padding:6px;color:var(--neon);">'+_fmtGsCj(totIng)+'</td><td style="padding:6px;color:var(--danger,#ff5a5a);">'+_fmtGsCj(totEgr)+'</td><td style="padding:6px;color:'+(totSaldo>=0?'var(--gold)':'var(--danger,#ff5a5a)')+';">'+_fmtGsCj(totSaldo)+'</td></tr>'
+    +'</table></div>';
+  // 3) gráficos: barras ingresos/egresos, cascada, curva
+  var rowsIng=[{label:'CAMPAJOR',value:sC.ing},{label:'Torneo',value:sT.ing},{label:'Plantel',value:sP.ing}];
+  var rowsEgr=[{label:'CAMPAJOR',value:sC.egr},{label:'Torneo',value:sT.egr},{label:'Plantel',value:sP.egr}];
+  var maxIng=Math.max(1,sC.ing,sT.ing,sP.ing), maxEgr=Math.max(1,sC.egr,sT.egr,sP.egr);
+  rowsIng.forEach(function(r){ r.max=maxIng; r.sub=_fmtGsCj(r.value); r.color='var(--neon)'; });
+  rowsEgr.forEach(function(r){ r.max=maxEgr; r.sub=_fmtGsCj(r.value); r.color='var(--danger,#ff5a5a)'; });
+  var cascada=[{label:'🏕️ CAMPAJOR', delta:sC.saldo, tipo:sC.saldo>=0?'in':'out'},
+               {label:'🏆 Torneo', delta:sT.saldo, tipo:sT.saldo>=0?'in':'out'},
+               {label:'🧭 Caja del plantel', delta:sP.saldo, tipo:sP.saldo>=0?'in':'out'},
+               {label:'= Saldo consolidado', tipo:'total', total:totSaldo}];
+  var todos=[].concat(camp.movimientos||[], tor.movimientos||[], pl.movimientos||[]);
+  var curva=_saldoMensualFin(todos);
+  document.getElementById('pl-fin-charts').innerHTML=
+    _barrasCj('💚 Ingresos por actividad', rowsIng, 'Sin ingresos cargados.')
+    + _barrasCj('🔻 Egresos por actividad', rowsEgr, 'Sin egresos cargados.')
+    + _cascadaCj('🧱 Cascada: cómo se arma el saldo', cascada, 'Sin datos.')
+    + _curvaCj('📈 Saldo acumulado en el tiempo', curva, 'Cargá movimientos con fecha para ver la curva.');
+  // 4) asignaciones (presupuesto que el padre reparte a cada evento) vs gastado real (auto)
+  var gastoPorEvento={campajor:sC.egr, torneo:sT.egr};
+  var asigHtml='<div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">🎯 Fondos asignados a cada evento</div>';
+  var totalAsig=0;
+  asigHtml+=EVENTOS_FIN.map(function(ev){
+    var asig=0; (pl.asignaciones||[]).forEach(function(a){ if(a && a.evento===ev.key) asig+=Number(a.monto)||0; });
+    totalAsig+=asig;
+    var gast=gastoPorEvento[ev.key]||0, disp=asig-gast;
+    var pct=asig>0?Math.min(100,Math.round(gast/asig*100)):0, over=gast>asig&&asig>0;
+    var nota=''; (pl.asignaciones||[]).forEach(function(a){ if(a&&a.evento===ev.key&&a.nota) nota=a.nota; });
+    return '<div style="padding:10px 0;border-top:1px solid rgba(255,255,255,.1);">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:800;"><span>'+ev.nom+'</span><span style="color:var(--gold);">'+_fmtGsCj(asig)+(admin?' <span style="cursor:pointer;opacity:.8;" title="Editar asignación" onclick="editarAsignacionPlantel(\''+ev.key+'\')">✏️</span>':'')+(admin&&asig>0?' <span style="cursor:pointer;color:var(--danger,#ff5a5a);" title="Quitar" onclick="quitarAsignacionPlantel(\''+ev.key+'\')">×</span>':'')+'</span></div>'
+      + (nota?'<div style="font-size:11px;color:var(--w50);margin-top:2px;">'+esc(nota)+'</div>':'')
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:7px 0;">'+_finChipFin('Gastó',_fmtGsCj(gast),'var(--danger,#ff5a5a)')+_finChipFin('Le queda',_fmtGsCj(disp),disp>=0?'var(--neon)':'var(--danger,#ff5a5a)')+'</div>'
+      +'<div style="background:var(--navy);border-radius:7px;height:9px;overflow:hidden;"><div style="width:'+pct+'%;height:100%;background:'+(over?'var(--danger,#ff5a5a)':'var(--neon)')+';"></div></div>'
+      + (over?'<div style="font-size:11px;color:var(--danger,#ff5a5a);margin-top:3px;">⚠️ Se pasó del fondo asignado por '+_fmtGsCj(gast-asig)+'</div>':'')
+      +'</div>';
+  }).join('');
+  asigHtml+='<div style="border-top:2px solid var(--gold);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;"><span>Total asignado</span><span style="color:var(--gold);">'+_fmtGsCj(totalAsig)+'</span></div>';
+  if(admin){
+    var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;min-width:0;max-width:100%;';
+    asigHtml+='<div style="margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ ASIGNAR / ACTUALIZAR FONDO</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">'
+      +'<select id="pl-asig-evento" style="'+ip+'">'+EVENTOS_FIN.map(function(e){return '<option value="'+e.key+'">'+e.nom+'</option>';}).join('')+'</select>'
+      +'<input id="pl-asig-monto" type="number" placeholder="Monto (Gs.)" style="'+ip+'">'
+      +'<input id="pl-asig-nota" placeholder="Nota (opcional)" style="grid-column:1/-1;'+ip+'">'
+      +'<button class="btn btn-primary btn-sm" onclick="setAsignacionPlantel()" style="grid-column:2;">Asignar</button>'
+      +'</div></div>';
+  }
+  document.getElementById('pl-fin-asign').innerHTML=asigHtml;
+  // 5) caja general del plantel (movimientos propios)
+  document.getElementById('pl-fin-caja').innerHTML=_finTilesHTML(pl);
+  var movsHtml='<div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">📋 Movimientos de la caja del plantel</div>'+_finMovimientosHTML(pl,'quitarMovPlFin',admin);
+  if(admin){
+    var ip2='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;min-width:0;max-width:100%;';
+    movsHtml+='<div style="margin-top:12px;border-top:1px dashed rgba(255,255,255,.15);padding-top:10px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ CARGAR MOVIMIENTO DEL PLANTEL</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">'
+      +'<select id="pl-fin-tipo" style="'+ip2+'"><option value="ingreso">💚 Ingreso</option><option value="egreso">🔻 Egreso</option></select>'
+      +'<input id="pl-fin-categoria" placeholder="Categoría" style="'+ip2+'">'
+      +'<input id="pl-fin-desc" placeholder="Descripción" style="grid-column:1/-1;'+ip2+'">'
+      +'<input id="pl-fin-monto" type="number" placeholder="Monto (Gs.)" style="'+ip2+'"><input id="pl-fin-fecha" type="date" style="'+ip2+'">'
+      +'<button class="btn btn-primary btn-sm" onclick="agregarMovPlFin()" style="grid-column:2;">+ Agregar</button>'
+      +'</div></div>';
+  }
+  document.getElementById('pl-fin-movs').innerHTML=movsHtml;
+}
+function setAsignacionPlantel(){
+  if(!isAdmin())return;
+  var ev=document.getElementById('pl-asig-evento').value;
+  var monto=Number(document.getElementById('pl-asig-monto').value);
+  var nota=document.getElementById('pl-asig-nota').value.trim();
+  if(!monto || monto<=0){ toast('Poné un monto válido'); return; }
+  if(!_dataPlFin) _dataPlFin={movimientos:[],asignaciones:[]};
+  if(!_dataPlFin.asignaciones) _dataPlFin.asignaciones=[];
+  var idx=_dataPlFin.asignaciones.findIndex(function(a){return a && a.evento===ev;});
+  if(idx>=0){ _dataPlFin.asignaciones[idx].monto=monto; _dataPlFin.asignaciones[idx].nota=nota; }
+  else _dataPlFin.asignaciones.push({evento:ev, monto:monto, nota:nota});
+  savePlFinanzas(function(){ document.getElementById('pl-asig-monto').value=''; document.getElementById('pl-asig-nota').value=''; toast('Fondo asignado'); renderPlFinanzasCj(); });
+}
+function editarAsignacionPlantel(ev){
+  if(!isAdmin()||!_dataPlFin)return;
+  var a=(_dataPlFin.asignaciones||[]).filter(function(x){return x&&x.evento===ev;})[0];
+  var val=prompt('Monto asignado (Gs.) a '+ev+':', a?a.monto:''); if(val===null)return;
+  var monto=Number(val); if(!monto||monto<=0){ toast('Monto inválido'); return; }
+  var nota=prompt('Nota (opcional):', a?(a.nota||''):''); if(nota===null)nota=a?(a.nota||''):'';
+  if(!_dataPlFin.asignaciones)_dataPlFin.asignaciones=[];
+  if(a){ a.monto=monto; a.nota=nota.trim(); } else _dataPlFin.asignaciones.push({evento:ev,monto:monto,nota:nota.trim()});
+  savePlFinanzas(function(){ renderPlFinanzasCj(); toast('Actualizado'); });
+}
+function quitarAsignacionPlantel(ev){
+  if(!isAdmin()||!_dataPlFin)return;
+  if(!confirm('¿Quitar el fondo asignado a este evento?'))return;
+  _dataPlFin.asignaciones=(_dataPlFin.asignaciones||[]).filter(function(a){return !(a&&a.evento===ev);});
+  savePlFinanzas(function(){ renderPlFinanzasCj(); toast('Quitado'); });
+}
+function agregarMovPlFin(){
+  if(!isAdmin())return;
+  var categoria=document.getElementById('pl-fin-categoria').value.trim();
+  var monto=Number(document.getElementById('pl-fin-monto').value);
+  if(!categoria){toast('Poné una categoría');return;}
+  if(!monto || monto<=0){toast('Poné un monto válido');return;}
+  if(!_dataPlFin) _dataPlFin={movimientos:[],asignaciones:[]};
+  if(!_dataPlFin.movimientos)_dataPlFin.movimientos=[];
+  _dataPlFin.movimientos.push({ id:'m'+Date.now()+Math.floor(Math.random()*1000), tipo:document.getElementById('pl-fin-tipo').value,
+    categoria:categoria, descripcion:document.getElementById('pl-fin-desc').value.trim(), monto:monto,
+    fecha:document.getElementById('pl-fin-fecha').value || new Date().toISOString().slice(0,10) });
+  savePlFinanzas(function(){ document.getElementById('pl-fin-categoria').value=''; document.getElementById('pl-fin-desc').value=''; document.getElementById('pl-fin-monto').value=''; toast('Movimiento agregado'); renderPlFinanzasCj(); });
+}
+function quitarMovPlFin(id){
+  if(!isAdmin() || !_dataPlFin) return;
+  if(!confirm('¿Eliminar este movimiento?'))return;
+  _dataPlFin.movimientos=(_dataPlFin.movimientos||[]).filter(function(m){return m.id!==id;});
+  savePlFinanzas(function(){ renderPlFinanzasCj(); toast('Eliminado'); });
 }
 function saveCj(d, allowShrink){
   if(_edicionArchivada){ toast('📅 Estás viendo una edición archivada (solo lectura)'); return; }
@@ -4213,6 +4611,64 @@ function _barrasCj(title, rows, emptyMsg){
   }).join('') : '<p style="font-size:12px;color:var(--w50);">'+(emptyMsg||'Sin datos todavía.')+'</p>';
   return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'+esc(title)+'</div>'+body+'</div>';
 }
+// Cascada (waterfall): steps = [{label, delta(+/-), tipo:'in'|'out'|'total', total(opcional para tipo total)}]
+function _cascadaCj(title, steps, emptyMsg){
+  if(!steps || !steps.length) return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'+esc(title)+'</div><p style="font-size:12px;color:var(--w50);">'+(emptyMsg||'Sin datos todavía.')+'</p></div>';
+  var run=0, rows=[], minV=0, maxV=0;
+  steps.forEach(function(s){
+    var start, end;
+    if(s.tipo==='total'){ start=0; end=(s.total!==undefined?s.total:run); }
+    else { start=run; run+=(s.delta||0); end=run; }
+    rows.push({label:s.label, start:start, end:end, tipo:s.tipo, delta:s.delta||0});
+    minV=Math.min(minV,start,end); maxV=Math.max(maxV,start,end);
+  });
+  var span=(maxV-minV)||1;
+  function pos(v){ return ((v-minV)/span)*100; }
+  var body=rows.map(function(r){
+    var a=Math.min(pos(r.start),pos(r.end)), b=Math.max(pos(r.start),pos(r.end));
+    var col = r.tipo==='total'?'var(--gold)': r.tipo==='in'?'var(--neon)':'var(--danger,#ff5a5a)';
+    var amount = r.tipo==='total' ? _fmtGsCj(r.end) : (r.delta>=0?'+ ':'− ')+_fmtGsCj(Math.abs(r.delta));
+    return '<div style="margin-bottom:9px;"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;gap:8px;"><span>'+esc(r.label)+'</span><span style="color:'+col+';font-weight:700;white-space:nowrap;">'+amount+'</span></div>'
+      +'<div style="position:relative;height:12px;background:var(--navy);border-radius:5px;overflow:hidden;"><div style="position:absolute;left:'+a+'%;width:'+Math.max(1.5,b-a)+'%;height:100%;background:'+col+';border-radius:3px;"></div></div></div>';
+  }).join('');
+  return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'+esc(title)+'</div>'+body+'</div>';
+}
+// Curva (línea de saldo acumulado): points = [{label, value}] en orden cronológico
+function _curvaCj(title, points, emptyMsg){
+  if(!points || points.length<2) return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'+esc(title)+'</div><p style="font-size:12px;color:var(--w50);">'+(emptyMsg||'Cargá al menos dos períodos con fecha para ver la curva.')+'</p></div>';
+  var W=300,H=110,pad=8,n=points.length;
+  var vals=points.map(function(p){return p.value;});
+  var minV=Math.min.apply(null,vals), maxV=Math.max.apply(null,vals);
+  if(minV===maxV){ minV-=1; maxV+=1; }
+  function X(i){ return pad + i*(W-2*pad)/(n-1); }
+  function Y(v){ return pad + (1-(v-minV)/(maxV-minV))*(H-2*pad); }
+  var line=points.map(function(p,i){ return X(i)+','+Y(p.value); }).join(' ');
+  var area='M'+X(0)+','+(H-pad)+' L'+points.map(function(p,i){ return X(i)+','+Y(p.value); }).join(' L')+' L'+X(n-1)+','+(H-pad)+' Z';
+  var zeroY = (minV<=0 && maxV>=0) ? Y(0) : null;
+  var dots=points.map(function(p,i){ return '<circle cx="'+X(i)+'" cy="'+Y(p.value)+'" r="2.5" fill="var(--neon)"/>'; }).join('');
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="120" style="display:block;">'
+    + (zeroY!==null?'<line x1="0" y1="'+zeroY+'" x2="'+W+'" y2="'+zeroY+'" stroke="rgba(255,255,255,.22)" stroke-dasharray="3 3"/>':'')
+    + '<path d="'+area+'" fill="rgba(0,230,118,.12)"/>'
+    + '<polyline points="'+line+'" fill="none" stroke="var(--neon)" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+    + dots + '</svg>';
+  var labs='<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--w50);margin-top:2px;"><span>'+esc(points[0].label)+'</span><span>'+esc(points[n-1].label)+'</span></div>';
+  var saldos='<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px;"><span style="color:var(--w50);">'+_fmtGsCj(points[0].value)+'</span><span style="color:var(--gold);font-weight:700;">'+_fmtGsCj(points[n-1].value)+'</span></div>';
+  return '<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">'+esc(title)+'</div>'+svg+labs+saldos+'</div>';
+}
+// Agrupa movimientos por mes y devuelve saldo acumulado por mes: [{label:'MM/AAAA', value:saldoAcum}]
+function _saldoMensualFin(movs){
+  var byMonth={};
+  (movs||[]).forEach(function(m){
+    var f=(m.fecha||''); if(f.length<7) return;
+    var k=f.slice(0,7); // AAAA-MM
+    var v=Number(m.monto)||0;
+    byMonth[k]=(byMonth[k]||0) + (m.tipo==='ingreso'?v:-v);
+  });
+  var keys=Object.keys(byMonth).sort();
+  var acum=0, pts=[];
+  keys.forEach(function(k){ acum+=byMonth[k]; var p=k.split('-'); pts.push({label:p[1]+'/'+p[0].slice(2), value:acum}); });
+  return pts;
+}
 function renderSeguimientoCj(){
   if(!puedeVerSeguimiento()) return;
   var sub=document.getElementById('cj-seg-sub'); if(sub) sub.textContent = isSecretariado()?'· Acceso de Secretariado (solo lectura)':'';
@@ -4291,9 +4747,9 @@ function _pintarPlanSeg(seg){
   });
   if(!tareas.length) html+='<p style="font-size:13px;color:var(--w50);">Todavía no hay tareas.'+(isAdmin()?' Agregá la primera abajo.':'')+'</p>';
   if(isAdmin()){
-    var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;';
+    var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;min-width:0;max-width:100%;';
     html+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ NUEVA TAREA</div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
+      +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">'
       +'<input id="cj-seg-t-etapa" placeholder="Etapa (ej: Logística)" style="'+ip+'"><input id="cj-seg-t-resp" placeholder="Responsable" style="'+ip+'">'
       +'<input id="cj-seg-t-accion" placeholder="Acción / tarea" style="grid-column:1/-1;'+ip+'">'
       +'<input id="cj-seg-t-ini" type="date" style="'+ip+'"><input id="cj-seg-t-fin" type="date" style="'+ip+'">'
@@ -4340,7 +4796,7 @@ function quitarTareaCj(id){
 function _reunionPorId(id){ return (_dataSeg.reuniones||[]).filter(function(r){return r.id===id;})[0]||null; }
 function _pintarReunionesSeg(seg){
   var cont=document.getElementById('cj-seg-reuniones'); var roster=seg.roster||[];
-  var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;';
+  var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;min-width:0;max-width:100%;';
   var html='<div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:6px;">👥 Plantel (para asistencia)</div><div style="display:flex;flex-wrap:wrap;gap:6px;">';
   html+= roster.length ? roster.map(function(nom,i){
     return '<span style="display:inline-flex;align-items:center;gap:5px;background:var(--navy);border:1px solid var(--w30);border-radius:16px;padding:4px 10px;font-size:12.5px;">'+esc(nom)+(isAdmin()?' <span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" onclick="quitarRosterSeg('+i+')">×</span>':'')+'</span>';
@@ -4370,7 +4826,7 @@ function _pintarReunionesSeg(seg){
   if(!reuniones.length) html+='<p style="font-size:13px;color:var(--w50);">Todavía no hay reuniones cargadas.'+(isAdmin()?' Cargá la primera abajo.':'')+'</p>';
   if(isAdmin()){
     html+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ NUEVA REUNIÓN</div>'
-      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
+      +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">'
       +'<input id="cj-seg-r-fecha" type="date" style="'+ip+'"><input id="cj-seg-r-lugar" placeholder="Lugar" style="'+ip+'">'
       +'<input id="cj-seg-r-tema" placeholder="Tema / título" style="grid-column:1/-1;'+ip+'">'
       +'<textarea id="cj-seg-r-notas" placeholder="Notas / acuerdos (opcional)" style="grid-column:1/-1;min-height:54px;'+ip+'"></textarea>'
@@ -4457,8 +4913,8 @@ function abrirPlantel(){
   window.scrollTo(0,0);
 }
 function showPlantel(name){
-  if(name==='llamados' && !isAdmin()) name='seguimiento';
-  if(name==='seguimiento' && !puedeVerSeguimiento()) return;
+  if((name==='llamados'||name==='accesos') && !isAdmin()) name='seguimiento';
+  if((name==='seguimiento'||name==='plfinanzas') && !puedeVerSeguimiento()) return;
   var pages=document.querySelectorAll('.page');
   for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
   var pg=document.getElementById('page-cj-'+name); if(pg) pg.classList.add('active');
@@ -4466,7 +4922,14 @@ function showPlantel(name){
   for(var j=0;j<btns.length;j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-pl')===name);
   if(name==='llamados') renderLlamadosCj();
   if(name==='seguimiento') renderSeguimientoCj();
+  if(name==='plfinanzas') renderPlFinanzasCj();
+  if(name==='accesos'){ renderAccesosStaffCj(); renderAccesosSecreCj(); }
   window.scrollTo(0,0);
+}
+function copiarLinkApp(){
+  var url='https://jornadas-cop.pages.dev';
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ toast('Link copiado ✓'); }, function(){ toast('Copialo a mano: '+url); }); }
+  else { toast('Copialo a mano: '+url); }
 }
 function showCj(name){
   var _staff = isAdmin() || isViewerUnlocked();
@@ -4484,7 +4947,7 @@ function showCj(name){
   if(name==='yincanas') renderJuegosCj();
   if(name==='patrullas') renderPatrullasCj();
   if(name==='ranking') renderRankingCj();
-  if(name==='funciones'){ renderGritoPlantelCj(); renderAccesosStaffCj(); renderAccesosSecreCj(); renderPlantelCj(); }
+  if(name==='funciones'){ renderGritoPlantelCj(); renderPlantelCj(); }
   if(name==='organizacion'){ renderPlanDiaCj(); renderProgramaCj(); renderFogonCj(); }
   if((name==='funciones'||name==='organizacion') && !isAdmin() && !isViewerUnlocked()){ showCj('reglamento'); return; }
   if(name==='finanzas'){
