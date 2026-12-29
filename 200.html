@@ -2234,18 +2234,26 @@ if (fbReady && typeof firebase !== 'undefined' && firebase.auth) {
     } else if (user) {
       // Podria ser un acceso de staff extra (Etapa 15, admins/<uid>) o un acceso de
       // secretariado (SOLO LECTURA, secretariado/<uid>). Se confirma consultando ambos.
-      db.ref('admins/'+user.uid).once('value', function(snap){
-        var v = snap.val();
-        _esStaffExtra = !!v;
-        if (v) { _esSecretariado = false; currentUser = { type: 'admin', nombreStaff: v.nombre }; terminarAuthUpdate(); return; }
-        db.ref('secretariado/'+user.uid).once('value', function(s2){
+      // OJO: un secretariado NO puede LEER el nodo admins (las reglas se lo niegan), asi que si
+      // la lectura de admins falla con PERMISSION_DENIED igual hay que chequear secretariado
+      // (antes se abortaba ahi y el secretariado quedaba sin poder entrar).
+      function _chequearSecretariado(){
+        var pr2 = db.ref('secretariado/'+user.uid).once('value', function(s2){
           var w = s2.val();
           _esSecretariado = !!w;
           if (w) { currentUser = { type: 'secretariado', nombreStaff: w.nombre }; }
           else if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) { currentUser = null; }
           terminarAuthUpdate();
         }, function(){ _esSecretariado = false; if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) currentUser = null; terminarAuthUpdate(); });
-      }, function(){ _esStaffExtra = false; _esSecretariado = false; if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) currentUser = null; terminarAuthUpdate(); });
+        if (pr2 && pr2.catch) pr2.catch(function(){});
+      }
+      var pr = db.ref('admins/'+user.uid).once('value', function(snap){
+        var v = snap.val();
+        _esStaffExtra = !!v;
+        if (v) { _esSecretariado = false; currentUser = { type: 'admin', nombreStaff: v.nombre }; terminarAuthUpdate(); return; }
+        _chequearSecretariado();
+      }, function(){ _esStaffExtra = false; _chequearSecretariado(); });
+      if (pr && pr.catch) pr.catch(function(){});
     } else {
       _esStaffExtra = false; _esSecretariado = false;
       if (currentUser && (currentUser.type === 'admin' || currentUser.type === 'secretariado')) currentUser = null;
