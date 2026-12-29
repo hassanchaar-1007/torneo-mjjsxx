@@ -42,7 +42,8 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .top-bar { position: sticky; top: 0; z-index: 100; background: rgba(10,15,40,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--w30); padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
 .logo-mini { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; white-space: nowrap; }
 .logo-mini .cross-mini { width: 26px; height: 26px; flex: none; border-radius: 50%; }
-.nav-tabs { display: flex; gap: 3px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+.nav-tabs { display: flex; gap: 3px; overflow-x: auto; -webkit-overflow-scrolling: touch; flex: 1 1 0; min-width: 0; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
 .nav-tabs button { background: none; border: none; color: var(--w50); font-size: 12px; padding: 5px 9px; border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 600; transition: all 0.2s; }
 .nav-tabs button.active { background: var(--neon); color: var(--navy); }
 .nav-tabs button:hover:not(.active) { color: var(--white); }
@@ -1196,6 +1197,8 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <p style="color:var(--gold);font-size:11.5px;font-style:italic;margin-bottom:14px;">«El Señor nos pide SIGILO, pues nuestro Dios está en lo secreto…» (Mt 6,6)</p>
 
     <div id="cj-llam-resumen" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px;"></div>
+
+    <div id="cj-llam-demora" style="margin-bottom:16px;"></div>
 
     <div class="card">
       <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">⭐ Coordinadores</div>
@@ -3965,9 +3968,11 @@ function renderLlamadosCj(){
         : 'Error al leer llamados.';
       document.getElementById('cj-llam-resumen').innerHTML = '<p style="color:var(--danger,#ff5a5a);font-size:12px;grid-column:1/-1;">'+msg+'</p>';
       document.getElementById('cj-llam-list').innerHTML=''; document.getElementById('cj-llam-coord').innerHTML=''; document.getElementById('cj-llam-apoyo').innerHTML='';
+      var _dm=document.getElementById('cj-llam-demora'); if(_dm) _dm.innerHTML='';
       return;
     }
     _pintarResumenLlamCj(d);
+    _pintarDemoraLlamCj(d);
     _pintarEquipoLlamCj('coordinadores','cj-llam-coord');
     _pintarEquipoLlamCj('apoyo','cj-llam-apoyo');
     _pintarIntegrantesLlamCj(d);
@@ -3981,15 +3986,56 @@ function _syncLlamadosResumenSeg(dLlam){
   seguimientoCjRef.child('llamadosResumen').set(resumen).catch(function(){});
 }
 function _pintarResumenLlamCj(d){
-  var ints=d.integrantes||[], si=0,no=0,pend=0, personas=0;
-  ints.forEach(function(x){ personas += x.pareja?2:1; if(x.estado==='si')si++; else if(x.estado==='no')no++; else pend++; });
+  var ints=d.integrantes||[], si=0,no=0,pens=0,pend=0, personas=0;
+  ints.forEach(function(x){ personas += x.pareja?2:1; if(x.estado==='si')si++; else if(x.estado==='no')no++; else if(x.estado==='pensando')pens++; else pend++; });
   function tile(lbl,val,col){ return '<div class="card" style="text-align:center;margin-bottom:0;border-left:3px solid '+col+';"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;">'+lbl+'</div><div style="font-size:20px;font-weight:900;color:'+col+';margin-top:4px;">'+val+'</div></div>'; }
   document.getElementById('cj-llam-resumen').innerHTML =
     tile('Llamados',ints.length,'var(--gold)')
     + tile('✅ Aceptaron',si,'var(--neon)')
+    + tile('🤔 Pensando',pens,'var(--teal)')
     + tile('⏳ Pendientes',pend,'var(--w50)')
     + tile('❌ No',no,'var(--danger,#ff5a5a)')
     + tile('Personas',personas,'var(--teal)');
+}
+// Demora entre entrega de la cartita y respuesta (en dias). null si falta alguna fecha.
+function _demoraDiasLlam(x){
+  if(!x || !x.fechaEntrega || !x.fechaRespuesta) return null;
+  var a=new Date(x.fechaEntrega+'T00:00:00'), b=new Date(x.fechaRespuesta+'T00:00:00');
+  if(isNaN(a.getTime())||isNaN(b.getTime())) return null;
+  var dias=Math.round((b-a)/86400000);
+  return dias<0?null:dias;
+}
+function _fmtFechaLlam(s){
+  if(!s) return '';
+  var p=s.split('-'); if(p.length!==3) return s;
+  return p[2]+'/'+p[1]+'/'+p[0].slice(2);
+}
+// Resumen de demora: cuantos aceptaron en el momento de la entrega y cuanto tardaron en promedio los demas.
+function _pintarDemoraLlamCj(d){
+  var cont=document.getElementById('cj-llam-demora'); if(!cont) return;
+  var ints=d.integrantes||[], enMomento=0, demoras=[], aceptSinFecha=0;
+  ints.forEach(function(x){
+    if(x.estado!=='si') return;
+    var dias=_demoraDiasLlam(x);
+    if(dias===null){ aceptSinFecha++; return; }
+    if(dias===0) enMomento++; else demoras.push(dias);
+  });
+  var promedio = demoras.length ? (demoras.reduce(function(a,b){return a+b;},0)/demoras.length) : null;
+  var hayDatos = enMomento || demoras.length;
+  var promTxt = promedio===null ? '—' : (Math.round(promedio*10)/10)+' día'+(promedio===1?'':'s');
+  function box(lbl,val,sub,col){ return '<div style="flex:1 1 180px;background:var(--navy);border:1px solid var(--w30);border-left:3px solid '+col+';border-radius:10px;padding:10px 12px;"><div style="font-size:11px;color:var(--w50);text-transform:uppercase;letter-spacing:.4px;">'+lbl+'</div><div style="font-size:20px;font-weight:900;color:'+col+';margin-top:3px;">'+val+'</div><div style="font-size:11px;color:var(--w50);margin-top:2px;">'+sub+'</div></div>'; }
+  var html='<div class="card" style="margin-bottom:0;"><div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">⏱️ Demora de respuesta</div>';
+  if(!hayDatos){
+    html+='<p style="font-size:12px;color:var(--w50);">Cargá en cada llamado la fecha de entrega de la cartita y la fecha de respuesta para ver acá cuántos aceptaron en el momento y cuánto tardaron los demás.</p>';
+  } else {
+    html+='<div style="display:flex;gap:10px;flex-wrap:wrap;">'
+      + box('Aceptaron en el momento', enMomento, 'el mismo día de la entrega', 'var(--neon)')
+      + box('Los demás tardaron (prom.)', promTxt, demoras.length+' aceptaron después de pensarlo', 'var(--gold)')
+      + '</div>';
+    if(aceptSinFecha) html+='<p style="font-size:11px;color:var(--w50);margin-top:8px;">('+aceptSinFecha+' que aceptaron no tienen las dos fechas cargadas, no entran en el promedio.)</p>';
+  }
+  html+='</div>';
+  cont.innerHTML=html;
 }
 function _pintarEquipoLlamCj(grupo, contId){
   var arr = _dataLlam[grupo]||[];
@@ -4038,19 +4084,35 @@ function _pintarIntegrantesLlamCj(d){
     else badges+='<span onclick="toggleRolLlamadoCj(\''+x.id+'\')" title="Cambiar rol" style="cursor:pointer;font-size:11px;font-weight:700;color:var(--w50);border:1px solid var(--w30);border-radius:10px;padding:2px 8px;margin-left:8px;">Integrante</span>';
     if(x.pareja) badges+='<span style="font-size:11px;font-weight:800;background:var(--teal);color:var(--navy);border-radius:10px;padding:2px 8px;margin-left:6px;">💑 PAREJA</span>';
     var cur=x.estado||'pendiente';
-    return '<div class="card" style="margin-bottom:10px;border-left:3px solid '+(cur==='si'?'var(--neon)':cur==='no'?'var(--danger,#ff5a5a)':'var(--w30)')+';">'
+    var borde = cur==='si'?'var(--neon)':cur==='no'?'var(--danger,#ff5a5a)':cur==='pensando'?'var(--teal)':'var(--w30)';
+    var dias=_demoraDiasLlam(x);
+    var demoraTxt = dias===null ? '' : (dias===0 ? '✅ respondió el mismo día' : '🕊️ respondió a los '+dias+' día'+(dias===1?'':'s'));
+    var inp='font-size:11px;padding:3px 5px;background:var(--navy);border:1px solid var(--w30);border-radius:6px;color:var(--white);';
+    return '<div class="card" style="margin-bottom:10px;border-left:3px solid '+borde+';">'
       + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">'
       +   '<div style="font-size:15px;font-weight:800;color:var(--white);">'+esc(x.nombre)+badges+'</div>'
       +   '<div><span style="cursor:pointer;opacity:.7;margin-right:8px;" title="Editar" onclick="editarLlamadoCj(\''+x.id+'\')">✏️</span><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" title="Quitar" onclick="quitarLlamadoCj(\''+x.id+'\')">×</span></div>'
       + '</div>'
       + ((x.telefono||x.nota) ? '<div style="font-size:12px;color:var(--w50);margin-top:4px;">'+(x.telefono?'📞 '+esc(x.telefono):'')+(x.telefono&&x.nota?' · ':'')+(x.nota?esc(x.nota):'')+'</div>' : '')
-      + '<div style="margin-top:10px;">'
+      + '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">'
       +   _estadoBtnLlamCj(x.id,'si',cur,'✅ Aceptó','var(--neon)')
+      +   _estadoBtnLlamCj(x.id,'pensando',cur,'🤔 Pensando','var(--teal)')
       +   _estadoBtnLlamCj(x.id,'pendiente',cur,'⏳ Pendiente','var(--gold)')
       +   _estadoBtnLlamCj(x.id,'no',cur,'❌ No','var(--danger,#ff5a5a)')
       + '</div>'
+      + '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;font-size:11.5px;color:var(--w50);">'
+      +   '<label style="display:flex;flex-direction:column;gap:3px;">📬 Entregó la cartita<input type="date" value="'+(x.fechaEntrega||'')+'" onchange="setFechaLlamadoCj(\''+x.id+'\',\'fechaEntrega\',this.value)" style="'+inp+'"></label>'
+      +   '<label style="display:flex;flex-direction:column;gap:3px;">✉️ Respondió<input type="date" value="'+(x.fechaRespuesta||'')+'" onchange="setFechaLlamadoCj(\''+x.id+'\',\'fechaRespuesta\',this.value)" style="'+inp+'"></label>'
+      +   (demoraTxt?'<span style="color:var(--gold);font-weight:700;align-self:flex-end;">'+demoraTxt+'</span>':'')
+      + '</div>'
       + '</div>';
   }).join('');
+}
+function setFechaLlamadoCj(id, campo, val){
+  if(!isAdmin()||!_dataLlam) return;
+  var x=_dataLlam.integrantes.filter(function(e){return e.id===id;})[0]; if(!x) return;
+  x[campo]= val||'';
+  saveLlamadosCj(function(){ renderLlamadosCj(); });
 }
 function setEstadoLlamadoCj(id, estado){
   if(!isAdmin()||!_dataLlam) return;
@@ -4176,6 +4238,7 @@ function _pintarDashboardSeg(seg, fin){
   }).sort(function(a,b){return b.value-a.value;}).slice(0,12);
   var lr=seg.llamadosResumen||[];
   var ld=[{label:'Aceptaron',color:'var(--neon)',value:lr.filter(function(x){return x.estado==='si';}).length},
+          {label:'Pensando',color:'var(--teal)',value:lr.filter(function(x){return x.estado==='pensando';}).length},
           {label:'Pendientes',color:'var(--gold)',value:lr.filter(function(x){return (x.estado||'pendiente')==='pendiente';}).length},
           {label:'No',color:'var(--danger,#ff5a5a)',value:lr.filter(function(x){return x.estado==='no';}).length}];
   var finCard;
