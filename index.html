@@ -173,7 +173,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
 .rule-num { color: var(--neon); font-weight: 700; min-width: 24px; }
 
 /* ═══ TOAST ═══ */
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--neon); color: var(--navy); padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 14px; z-index: 300; box-shadow: 0 4px 20px rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); max-width: 90vw; text-align: center; background: var(--neon); color: var(--navy); padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 14px; z-index: 300; box-shadow: 0 4px 20px rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .toast.show { opacity: 1; }
 
 @media (max-width: 480px) {
@@ -2145,9 +2145,14 @@ function showPage(name) {
 // AUTH
 function openLogin() {
   if (currentUser) {
-    if (currentUser.type === 'admin' && fbReady && firebase.auth) { try { firebase.auth().signOut(); } catch(e){} }
+    // Cerrar la sesión de Firebase para CUALQUIER usuario autenticado (admin, staff-extra o
+    // secretariado) — si no, Firebase queda logueado y al reintentar onAuthStateChanged no se
+    // dispara (no cambia el estado) y no se puede volver a entrar.
+    if (fbReady && firebase.auth && firebase.auth().currentUser) { try { firebase.auth().signOut(); } catch(e){} }
     if (currentUser.type === 'patrulla') { try { localStorage.removeItem('cj_patrulla_pin'); } catch(e){} }
-    currentUser = null; updateUserBadge(); toast('Sesión cerrada'); renderAll(); try { renderPatrullasCj(); } catch(e){} return;
+    currentUser = null; _esStaffExtra = false; _esSecretariado = false;
+    try { volverAJornadas(); } catch(e){}
+    updateUserBadge(); toast('Sesión cerrada'); renderAll(); try { renderPatrullasCj(); } catch(e){} return;
   }
   document.getElementById('loginModal').classList.add('show');
   document.getElementById('pinInput').value = '';
