@@ -1850,6 +1850,7 @@ function buildPublic(d) {
 }
 var _esStaffExtra = false; // true si el usuario logueado no es ADMIN_EMAIL pero figura en admins/<uid> (ver Etapa 15)
 var _esSecretariado = false; // true si el usuario logueado figura en secretariado/<uid> (acceso SOLO LECTURA de seguimiento)
+var _loginExplicito = false; // true mientras un login manual (boton "Entrar como staff") esta en curso: al resolver el rol, lleva al secretariado directo a su tablero (Coordinacion)
 function isFbAdmin() {
   return fbReady && firebase.auth && firebase.auth().currentUser && (firebase.auth().currentUser.email === ADMIN_EMAIL || _esStaffExtra);
 }
@@ -2212,10 +2213,12 @@ function doAdminLogin() {
   if (!raw || !pass) { errEl.textContent = 'Completá usuario y contraseña'; return; }
   if (!fbReady || typeof firebase === 'undefined' || !firebase.auth) { errEl.textContent = 'Sin conexión a Firebase'; return; }
   errEl.textContent = 'Entrando...';
+  _loginExplicito = true; // al resolver el rol en onAuthStateChanged, el secretariado va directo a su tablero
   firebase.auth().signInWithEmailAndPassword(email, pass).then(function(){
     closeLogin(); toast('Bienvenido, staff'); // currentUser se setea en onAuthStateChanged
   }).catch(function(){
-    errEl.textContent = 'Email o contraseña incorrectos';
+    _loginExplicito = false;
+    errEl.textContent = 'Usuario o contraseña incorrectos';
   });
 }
 
@@ -2226,6 +2229,11 @@ if (fbReady && typeof firebase !== 'undefined' && firebase.auth) {
       try { setupSync(); } catch(e){}   // re-suscribe al nodo correcto (privado si admin, publico si no)
       try { updateUserBadge(); renderAll(); } catch(e){}
       try { renderPatrullasCj(); renderRankingCj(); } catch(e){}  // refrescar campajor (mostrar/ocultar formularios de admin)
+      // Si fue un login manual, llevar al secretariado directo a su tablero (su unico espacio).
+      if (_loginExplicito) {
+        _loginExplicito = false;
+        if (currentUser && currentUser.type === 'secretariado') { try { abrirPlantel(); } catch(e){} }
+      }
     }
     if (user && user.email === ADMIN_EMAIL) {
       _esStaffExtra = false; _esSecretariado = false;
