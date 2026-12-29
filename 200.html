@@ -251,7 +251,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     </div>
     <div style="border-top:1px solid var(--w30);margin:14px 0 10px;"></div>
     <p style="color:var(--w50);font-size:12px;margin-bottom:8px;">🔑 Acceso staff / admin</p>
-    <input type="email" id="adminEmail" placeholder="Email" autocomplete="username" style="width:100%;padding:8px 10px;margin:4px 0;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:14px;">
+    <input type="text" id="adminEmail" placeholder="Usuario" autocomplete="username" style="width:100%;padding:8px 10px;margin:4px 0;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:14px;">
     <input type="password" id="adminPass" placeholder="Contraseña" autocomplete="current-password" style="width:100%;padding:8px 10px;margin:4px 0;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:14px;">
     <div class="error" id="loginError"></div>
     <div class="btn-row" style="margin-top:8px;">
@@ -1247,14 +1247,14 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
         <code style="font-size:14px;color:var(--white);background:var(--navy);padding:6px 10px;border-radius:8px;border:1px solid var(--w30);">https://jornadas-cop.pages.dev</code>
         <button class="btn btn-secondary btn-sm" onclick="copiarLinkApp()">📋 Copiar</button>
       </div>
-      <p style="font-size:11.5px;color:var(--w50);margin-top:8px;">Cada persona entra al link, toca <b>«Entrar»</b> e ingresa el email y la contraseña que vos le creaste acá abajo.</p>
+      <p style="font-size:11.5px;color:var(--w50);margin-top:8px;">Cada persona entra al link, toca <b>«Entrar»</b> e ingresa el <b>usuario</b> y la contraseña que vos le creaste acá abajo (no hace falta correo).</p>
     </div>
 
     <div class="card" id="cj-accesos-staff" style="display:none;border:1px solid var(--gold-dim);">
       <div style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:1px;">🔐 Accesos de Staff · solo admin</div>
       <p style="font-size:12px;color:var(--w50);margin-top:6px;">Login con acceso <b>completo</b> (edita todo, igual que vos). Para coordinadores y apoyo que van a cargar/editar. Elegís vos el nombre y la contraseña.</p>
       <div class="form-group" style="margin-top:10px;"><label>Nombre</label><input type="text" id="cj-acceso-nombre" placeholder="Ej: Alma, Hugo, Laura"></div>
-      <div class="form-group"><label>Email</label><input type="email" id="cj-acceso-email" placeholder="correo@ejemplo.com"></div>
+      <div class="form-group"><label>Usuario</label><input type="text" id="cj-acceso-usuario" autocomplete="off" placeholder="Ej: alma (sin espacios, sin correo)"></div>
       <div class="form-group"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="cj-acceso-pass" placeholder="••••••"></div>
       <button class="btn btn-primary btn-sm" onclick="crearAccesoStaffCj()">+ Crear acceso</button>
       <div id="cj-accesos-staff-list" style="margin-top:12px;"></div>
@@ -1264,7 +1264,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
       <div style="font-size:12px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:1px;">📊 Accesos de Secretariado · solo admin</div>
       <p style="font-size:12px;color:var(--w50);margin-top:6px;">Login de <b>solo lectura</b>: ve el tablero de seguimiento (tareas, reuniones, asistencia, finanzas y llamados) pero <b>no modifica nada</b>. Elegís vos el nombre y la contraseña.</p>
       <div class="form-group" style="margin-top:10px;"><label>Nombre</label><input type="text" id="cj-secre-nombre" placeholder="Ej: Secretariado J53"></div>
-      <div class="form-group"><label>Email</label><input type="email" id="cj-secre-email" placeholder="correo@ejemplo.com"></div>
+      <div class="form-group"><label>Usuario</label><input type="text" id="cj-secre-usuario" autocomplete="off" placeholder="Ej: secretariado (sin espacios, sin correo)"></div>
       <div class="form-group"><label>Contraseña (mínimo 6 caracteres)</label><input type="password" id="cj-secre-pass" placeholder="••••••"></div>
       <button class="btn btn-secondary btn-sm" onclick="crearAccesoSecreCj()">+ Crear acceso de secretariado</button>
       <div id="cj-accesos-secre-list" style="margin-top:12px;"></div>
@@ -1647,6 +1647,20 @@ try {
 
 var ADMIN_PIN = '1007';
 var ADMIN_EMAIL = 'hassan.chaar@gmail.com'; // escritura en Firebase solo para este email (ver reglas RTDB)
+// Los accesos del plantel se crean/ingresan con solo USUARIO (sin correo): el sistema le pega
+// este dominio interno para que Firebase Auth lo acepte. Nadie lo ve ni lo escribe. Las reglas
+// RTDB no dependen del email de estos usuarios (se identifican por uid en admins/secretariado),
+// asi que el dominio puede ser cualquiera valido. Si el input YA trae '@' (ej. el admin con su
+// Gmail real), se usa tal cual.
+var USUARIO_DOMINIO = 'jornadas-plantel.app';
+function _emailDeUsuario(input){
+  var s=(input||'').trim();
+  if(!s) return '';
+  if(s.indexOf('@')>=0) return s.toLowerCase();
+  // usuario simple: sin espacios ni caracteres raros, en minuscula
+  var u=s.toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._-]/g,'');
+  return u + '@' + USUARIO_DOMINIO;
+}
 var VIEWER_CODE = 'TESORO26'; // código de solo-lectura para ver el Manual de Funciones (no es cuenta ni admin)
 function isViewerUnlocked(){ try{ return localStorage.getItem('cj_viewer')==='1'; }catch(e){ return false; } }
 function unlockFunciones(){
@@ -2175,7 +2189,11 @@ function doLogin() {
 }
 
 function resetAdminPass() {
-  var email = (document.getElementById('adminEmail').value || '').trim() || ADMIN_EMAIL;
+  var raw = (document.getElementById('adminEmail').value || '').trim();
+  // Solo sirve para cuentas con correo real (el admin). Los accesos de usuario no tienen correo:
+  // si se olvidan la clave, el admin los vuelve a crear desde Coordinación → Accesos.
+  if (raw && raw.indexOf('@') < 0) { document.getElementById('loginError').textContent = 'Los usuarios sin correo no pueden restablecer por mail: pedile al admin que te vuelva a crear el acceso.'; return; }
+  var email = raw || ADMIN_EMAIL;
   var errEl = document.getElementById('loginError');
   if (!fbReady || typeof firebase === 'undefined' || !firebase.auth) { errEl.textContent = 'Sin conexión a Firebase'; return; }
   errEl.textContent = 'Enviando correo...';
@@ -2187,10 +2205,11 @@ function resetAdminPass() {
   });
 }
 function doAdminLogin() {
-  var email = (document.getElementById('adminEmail').value || '').trim();
+  var raw = (document.getElementById('adminEmail').value || '').trim();
+  var email = _emailDeUsuario(raw);
   var pass = document.getElementById('adminPass').value || '';
   var errEl = document.getElementById('loginError');
-  if (!email || !pass) { errEl.textContent = 'Completá email y contraseña'; return; }
+  if (!raw || !pass) { errEl.textContent = 'Completá usuario y contraseña'; return; }
   if (!fbReady || typeof firebase === 'undefined' || !firebase.auth) { errEl.textContent = 'Sin conexión a Firebase'; return; }
   errEl.textContent = 'Entrando...';
   firebase.auth().signInWithEmailAndPassword(email, pass).then(function(){
@@ -3703,10 +3722,11 @@ function quitarFogonCj(id){
 function crearAccesoStaffCj(){
   if(!isAdmin() || !fbReady) return;
   var nombre=document.getElementById('cj-acceso-nombre').value.trim();
-  var email=document.getElementById('cj-acceso-email').value.trim();
+  var usuario=document.getElementById('cj-acceso-usuario').value.trim();
+  var email=_emailDeUsuario(usuario);
   var pass=document.getElementById('cj-acceso-pass').value;
   if(!nombre){toast('Poné un nombre');return;}
-  if(!email){toast('Poné un email');return;}
+  if(!usuario){toast('Poné un usuario');return;}
   if(!pass||pass.length<6){toast('La contraseña debe tener al menos 6 caracteres');return;}
   var secApp;
   try { secApp = firebase.initializeApp(firebaseConfig, 'staffAlt_'+Date.now()); }
@@ -3714,20 +3734,20 @@ function crearAccesoStaffCj(){
   toast('Creando acceso...');
   secApp.auth().createUserWithEmailAndPassword(email, pass).then(function(cred){
     var uid=cred.user.uid;
-    return db.ref('admins/'+uid).set({nombre:nombre, email:email}).then(function(){
+    return db.ref('admins/'+uid).set({nombre:nombre, usuario:usuario, email:email}).then(function(){
       return secApp.auth().signOut();
     });
   }).then(function(){
     return secApp.delete();
   }).then(function(){
-    toast('Acceso de staff creado ✅ — compartile el email y la contraseña');
+    toast('Acceso de staff creado ✅ — compartile el usuario y la contraseña');
     document.getElementById('cj-acceso-nombre').value='';
-    document.getElementById('cj-acceso-email').value='';
+    document.getElementById('cj-acceso-usuario').value='';
     document.getElementById('cj-acceso-pass').value='';
     renderAccesosStaffCj();
   }).catch(function(err){
     try{ secApp.delete(); }catch(e){}
-    var msg = err && err.code==='auth/email-already-in-use' ? 'Ese email ya tiene una cuenta'
+    var msg = err && err.code==='auth/email-already-in-use' ? 'Ese usuario ya está tomado'
       : (err && err.code==='auth/weak-password') ? 'Contraseña muy débil'
       : (err && /permission_denied/i.test(err.message||'')) ? 'Faltan publicar las reglas nuevas de Firebase (nodo admins) — ver biblia sección 6/9.4'
       : 'Error: '+((err&&err.message)||'no se pudo crear');
@@ -3746,7 +3766,7 @@ function renderAccesosStaffCj(){
     if(!keys.length){ list.innerHTML='<p style="color:var(--w50);font-size:12px;">Todavía no creaste otros accesos.</p>'; return; }
     list.innerHTML = '<div style="font-size:12px;color:var(--w50);margin-bottom:4px;">Accesos creados</div>' + keys.map(function(uid){
       var s=v[uid]||{};
-      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));"><div style="flex:1;"><b>'+esc(s.nombre||'(sin nombre)')+'</b><div style="font-size:11.5px;color:var(--w50);">'+esc(s.email||'')+'</div></div><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;font-size:12.5px;" onclick="quitarAccesoStaffCj(\''+uid+'\')">× Quitar</span></div>';
+      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));"><div style="flex:1;"><b>'+esc(s.nombre||'(sin nombre)')+'</b><div style="font-size:11.5px;color:var(--w50);">👤 '+esc(s.usuario||s.email||'')+'</div></div><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;font-size:12.5px;" onclick="quitarAccesoStaffCj(\''+uid+'\')">× Quitar</span></div>';
     }).join('');
   }, function(err){
     var msg = (err && err.code==='PERMISSION_DENIED') || /permission_denied/i.test((err&&err.message)||'')
@@ -3768,10 +3788,11 @@ function quitarAccesoStaffCj(uid){
 function crearAccesoSecreCj(){
   if(!isAdmin() || !fbReady) return;
   var nombre=document.getElementById('cj-secre-nombre').value.trim();
-  var email=document.getElementById('cj-secre-email').value.trim();
+  var usuario=document.getElementById('cj-secre-usuario').value.trim();
+  var email=_emailDeUsuario(usuario);
   var pass=document.getElementById('cj-secre-pass').value;
   if(!nombre){toast('Poné un nombre');return;}
-  if(!email){toast('Poné un email');return;}
+  if(!usuario){toast('Poné un usuario');return;}
   if(!pass||pass.length<6){toast('La contraseña debe tener al menos 6 caracteres');return;}
   var secApp;
   try { secApp = firebase.initializeApp(firebaseConfig, 'secreAlt_'+Date.now()); }
@@ -3779,20 +3800,20 @@ function crearAccesoSecreCj(){
   toast('Creando acceso de secretariado...');
   secApp.auth().createUserWithEmailAndPassword(email, pass).then(function(cred){
     var uid=cred.user.uid;
-    return db.ref('secretariado/'+uid).set({nombre:nombre, email:email}).then(function(){
+    return db.ref('secretariado/'+uid).set({nombre:nombre, usuario:usuario, email:email}).then(function(){
       return secApp.auth().signOut();
     });
   }).then(function(){
     return secApp.delete();
   }).then(function(){
-    toast('Acceso de secretariado creado ✅ (solo lectura) — compartile el email y la contraseña');
+    toast('Acceso de secretariado creado ✅ (solo lectura) — compartile el usuario y la contraseña');
     document.getElementById('cj-secre-nombre').value='';
-    document.getElementById('cj-secre-email').value='';
+    document.getElementById('cj-secre-usuario').value='';
     document.getElementById('cj-secre-pass').value='';
     renderAccesosSecreCj();
   }).catch(function(err){
     try{ secApp.delete(); }catch(e){}
-    var msg = err && err.code==='auth/email-already-in-use' ? 'Ese email ya tiene una cuenta'
+    var msg = err && err.code==='auth/email-already-in-use' ? 'Ese usuario ya está tomado'
       : (err && err.code==='auth/weak-password') ? 'Contraseña muy débil'
       : (err && /permission_denied/i.test(err.message||'')) ? 'Faltan publicar las reglas de Firebase (nodo secretariado)'
       : 'Error: '+((err&&err.message)||'no se pudo crear');
@@ -3810,7 +3831,7 @@ function renderAccesosSecreCj(){
     if(!keys.length){ list.innerHTML='<p style="color:var(--w50);font-size:12px;">Todavía no creaste accesos de secretariado.</p>'; return; }
     list.innerHTML = '<div style="font-size:12px;color:var(--w50);margin-bottom:4px;">Accesos de secretariado</div>' + keys.map(function(uid){
       var s=v[uid]||{};
-      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));"><div style="flex:1;"><b>'+esc(s.nombre||'(sin nombre)')+'</b><div style="font-size:11.5px;color:var(--w50);">'+esc(s.email||'')+'</div></div><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;font-size:12.5px;" onclick="quitarAccesoSecreCj(\''+uid+'\')">× Quitar</span></div>';
+      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--w20,rgba(255,255,255,.1));"><div style="flex:1;"><b>'+esc(s.nombre||'(sin nombre)')+'</b><div style="font-size:11.5px;color:var(--w50);">👤 '+esc(s.usuario||s.email||'')+'</div></div><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;font-size:12.5px;" onclick="quitarAccesoSecreCj(\''+uid+'\')">× Quitar</span></div>';
     }).join('');
   }, function(err){
     list.innerHTML = '<p style="color:var(--danger,#ff5a5a);font-size:12px;">Error al leer los accesos de secretariado.</p>';
@@ -6189,6 +6210,57 @@ function renderAll(){renderEquipos();renderFixture();renderGoleadores();try{rend
 document.getElementById('pinInput').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
 document.getElementById('adminPass').addEventListener('keydown',function(e){if(e.key==='Enter')doAdminLogin();});
 document.getElementById('pwInput').addEventListener('keydown',function(e){if(e.key==='Enter')confirmPw();});
+
+// ===== BOTÓN "ATRÁS" DEL CELULAR: volver DENTRO de la app, no cerrarla =====
+// Se usa el historial del navegador como "trampa": siempre hay un estado nuestro arriba, así
+// que al tocar atrás se dispara popstate y nosotros decidimos a dónde volver (subir un nivel),
+// en vez de dejar que el navegador cierre la PWA. En la portada, doble-atrás para salir.
+var _CERRAR_MODALES = { loginModal:'closeLogin', pwModal:'closePwModal', editModal:'closeEditModal', sorteoModal:'closeSorteoModal', cjDetalleModal:'cerrarDetalleCj' };
+function _backJornadas(){
+  // 1) ¿Hay un modal abierto? -> cerrarlo (lo más "arriba" de todo)
+  var abiertos = document.querySelectorAll('.modal-overlay.show');
+  if(abiertos && abiertos.length){
+    for(var i=0;i<abiertos.length;i++){
+      var id=abiertos[i].id, fn=_CERRAR_MODALES[id];
+      if(fn && typeof window[fn]==='function'){ try{ window[fn](); continue; }catch(e){} }
+      abiertos[i].classList.remove('show');
+    }
+    return true;
+  }
+  // 2) Viendo una edición archivada -> volver a la edición actual
+  if((typeof _edicionArchivada!=='undefined' && _edicionArchivada) || (typeof _edicionArchivadaTipo!=='undefined' && _edicionArchivadaTipo)){
+    if(typeof volverAEdicionActual==='function'){ try{ volverAEdicionActual(); return true; }catch(e){} }
+  }
+  // 3) En Coordinación del plantel -> volver a la portada
+  var np=document.getElementById('navTabsPlantel');
+  if(np && np.style.display!=='none'){ volverAJornadas(); return true; }
+  // 4) Dentro de un evento: primero a su Inicio; si ya está en Inicio, a la portada
+  var act=document.querySelector('.page.active'); var actId=act?act.id:'';
+  if(currentEvento==='torneo'){
+    if(actId!=='page-inicio'){ showPage('inicio'); return true; }
+    volverAJornadas(); return true;
+  }
+  if(currentEvento==='campajor'){
+    if(actId!=='page-cj-inicio'){ showCj('inicio'); return true; }
+    volverAJornadas(); return true;
+  }
+  // 5) Ya en la portada -> no lo manejamos (que salga, con doble-atrás)
+  return false;
+}
+var _backExitArmed=false, _backExitTimer=null;
+window.addEventListener('popstate', function(){
+  var manejado=_backJornadas();
+  if(manejado){ _backExitArmed=false; try{ history.pushState({j:1},''); }catch(e){} return; }
+  // raíz/portada: pedir doble-atrás para salir (evita salidas accidentales)
+  if(_backExitArmed){ return; }  // segunda vez seguida -> dejar salir (no re-armamos)
+  _backExitArmed=true;
+  try{ history.pushState({j:1},''); }catch(e){}
+  try{ toast('Tocá atrás de nuevo para salir'); }catch(e){}
+  if(_backExitTimer) clearTimeout(_backExitTimer);
+  _backExitTimer=setTimeout(function(){ _backExitArmed=false; }, 2000);
+});
+// Armar la trampa inicial del historial
+try{ history.pushState({j:1},''); }catch(e){}
 
 // DEPORTE CHANGE (padel adjusts player count hint)
 function onDeporteChange() {
