@@ -4814,8 +4814,15 @@ function _estadoTareaBadgeSeg(est){
   return '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:10px;background:'+m[1]+';color:var(--navy);white-space:nowrap;">'+m[0]+'</span>';
 }
 function _tareaPorId(id){ return (_dataSeg.tareas||[]).filter(function(t){return t.id===id;})[0]||null; }
-var EVENTOS_PLAN = [{key:'campajor', nom:'🏕️ CAMPAJOR', emoji:'🏕️'}, {key:'torneo', nom:'🏆 Torneo', emoji:'🏆'}, {key:'general', nom:'🧭 General · Plantel', emoji:'🧭'}];
-function _evDeTarea(t){ var e=t&&t.evento; return (e==='campajor'||e==='torneo'||e==='general')?e:'campajor'; }
+var EVENTOS_PLAN = [
+  {key:'serenatas', nom:'🎸 Serenatas a planteles', emoji:'🎸'},
+  {key:'torneo', nom:'🏆 Torneo de Integración', emoji:'🏆'},
+  {key:'campajor', nom:'🏕️ CAMPAJOR', emoji:'🏕️'},
+  {key:'adhesiones', nom:'🤝 Adhesiones', emoji:'🤝'},
+  {key:'general', nom:'🧭 General · Plantel', emoji:'🧭'}
+];
+var _EV_PLAN_KEYS = ['serenatas','torneo','campajor','adhesiones','general'];
+function _evDeTarea(t){ var e=t&&t.evento; return (_EV_PLAN_KEYS.indexOf(e)>=0)?e:'campajor'; }
 function _emojiEvTarea(key){ for(var i=0;i<EVENTOS_PLAN.length;i++){ if(EVENTOS_PLAN[i].key===key) return EVENTOS_PLAN[i].emoji; } return '🏕️'; }
 function _pintarPlanSeg(seg){
   var cont=document.getElementById('cj-seg-plan'); var tareas=seg.tareas||[];
@@ -4846,7 +4853,7 @@ function _pintarPlanSeg(seg){
     var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;min-width:0;max-width:100%;';
     html+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ NUEVA TAREA</div>'
       +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">'
-      +'<select id="cj-seg-t-evento" style="'+ip+'"><option value="campajor">🏕️ CAMPAJOR</option><option value="torneo">🏆 Torneo</option><option value="general">🧭 General · Plantel</option></select>'
+      +'<select id="cj-seg-t-evento" style="'+ip+'">'+EVENTOS_PLAN.map(function(e){return '<option value="'+e.key+'">'+e.nom+'</option>';}).join('')+'</select>'
       +'<input id="cj-seg-t-etapa" placeholder="Etapa (ej: Logística)" style="'+ip+'">'
       +'<input id="cj-seg-t-resp" placeholder="Responsable" style="grid-column:1/-1;'+ip+'">'
       +'<input id="cj-seg-t-accion" placeholder="Acción / tarea" style="grid-column:1/-1;'+ip+'">'
@@ -4859,7 +4866,7 @@ function _pintarPlanSeg(seg){
 }
 function cicloEventoTareaCj(id){
   if(!isAdmin()||!_dataSeg) return; var t=_tareaPorId(id); if(!t) return;
-  var orden=['campajor','torneo','general']; var i=orden.indexOf(_evDeTarea(t));
+  var orden=_EV_PLAN_KEYS; var i=orden.indexOf(_evDeTarea(t));
   t.evento=orden[(i+1)%orden.length];
   saveSeguimientoCj(function(){ renderSeguimientoCj(); });
 }
