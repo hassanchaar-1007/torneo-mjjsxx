@@ -233,6 +233,7 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
     <button data-pl="llamados" id="navPlLlamados" onclick="showPlantel('llamados')" style="display:none;">📨 Llamados</button>
     <button data-pl="seguimiento" id="navPlSeguimiento" onclick="showPlantel('seguimiento')">📊 Seguimiento</button>
     <button data-pl="plfinanzas" id="navPlFinanzas" onclick="showPlantel('plfinanzas')" style="display:none;">💰 Finanzas General</button>
+    <button data-pl="adhesiones" id="navPlAdhesiones" onclick="showPlantel('adhesiones')" style="display:none;">🤝 Adhesiones</button>
     <button data-pl="accesos" id="navPlAccesos" onclick="showPlantel('accesos')" style="display:none;">👥 Accesos</button>
   </div>
   <button id="plantelBtn" onclick="abrirPlantel()" title="Coordinación del Plantel" style="display:none;background:rgba(0,230,118,.12);border:1px solid var(--neon-dim,#1f6b43);color:var(--neon);border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;margin-right:8px;">🧭 Coordinación</button>
@@ -1236,6 +1237,16 @@ body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background
   </div>
 </div>
 
+<!-- ═══ PAGE: ADHESIONES (ventas que el plantel ayuda a vender para el movimiento · plantel_adhesiones · admin + secretariado) ═══ -->
+<div class="page" id="page-cj-adhesiones">
+  <div class="section-page" style="max-width:1120px;">
+    <div class="section-title">🤝 Adhesiones · ventas del plantel</div>
+    <p style="color:var(--w50);font-size:12.5px;margin-bottom:6px;">Ayudamos al movimiento a vender adhesiones. <b>Esta plata NO entra a la caja del plantel</b> — es seguimiento de ventas y rendición. Cada evento de venta es aparte. <span id="cj-adh-sub" style="color:var(--teal);"></span></p>
+    <div id="cj-adh-cont"></div>
+    <div id="cj-adh-admin"></div>
+  </div>
+</div>
+
 <!-- ═══ PAGE: ACCESOS (Coordinación del plantel · SOLO ADMIN) ═══ -->
 <div class="page" id="page-cj-accesos">
   <div class="section-page" style="max-width:1020px;">
@@ -1626,6 +1637,7 @@ var seguimientoCjRef = null; // nodo campajor_seguimiento (tareas/reuniones/asis
 var torneoEdicionesRef = null; // nodo torneo_ediciones (fotos congeladas del torneo por anio: lectura publica, SIN PII - se archiva el nodo 'publico')
 var torneoFinRef = null; // nodo torneo_finanzas (ingresos/egresos/presupuesto del Torneo: admin escribe, admin+secretariado leen)
 var plantelFinRef = null; // nodo plantel_finanzas (PADRE: caja general del plantel + asignaciones a cada evento; admin escribe, admin+secretariado leen)
+var adhesionesRef = null; // nodo plantel_adhesiones (ventas de adhesiones que el plantel ayuda a vender; NO es caja; admin escribe, admin+secretariado leen)
 
 try {
   firebase.initializeApp(firebaseConfig);
@@ -1642,6 +1654,7 @@ try {
   torneoEdicionesRef = db.ref('torneo_ediciones'); // fotos congeladas del torneo por anio (lectura publica, SIN PII)
   torneoFinRef = db.ref('torneo_finanzas'); // finanzas del Torneo (admin escribe, admin+secretariado leen)
   plantelFinRef = db.ref('plantel_finanzas'); // PADRE: caja general del plantel + asignaciones a eventos (admin escribe, admin+secretariado leen)
+  adhesionesRef = db.ref('plantel_adhesiones'); // ventas de adhesiones (seguimiento/rendicion, NO caja; admin escribe, admin+secretariado leen)
   fbReady = firebaseConfig.apiKey !== 'PEGAR_AQUI';
 } catch(e) { console.log('Firebase no configurado, usando localStorage'); }
 
@@ -2322,6 +2335,7 @@ function updateUserBadge() {
   var plLlam = document.getElementById('navPlLlamados'); if (plLlam) plLlam.style.display = puedeVerSeguimiento() ? '' : 'none';
   // Finanzas General (padre): la ven admin y secretariado (el secretariado, solo lectura).
   var plFin = document.getElementById('navPlFinanzas'); if (plFin) plFin.style.display = puedeVerSeguimiento() ? '' : 'none';
+  var plAdh = document.getElementById('navPlAdhesiones'); if (plAdh) plAdh.style.display = puedeVerSeguimiento() ? '' : 'none';
   // Accesos (crear usuarios del plantel): SOLO admin.
   var plAcc = document.getElementById('navPlAccesos'); if (plAcc) plAcc.style.display = isAdmin() ? '' : 'none';
   // si dejó de tener acceso mientras estaba en la coordinación, volver a la portada
@@ -4301,6 +4315,135 @@ function quitarMovPlFin(id){
   _dataPlFin.movimientos=(_dataPlFin.movimientos||[]).filter(function(m){return m.id!==id;});
   savePlFinanzas(function(){ renderPlFinanzasCj(); toast('Eliminado'); });
 }
+// ===== ADHESIONES (ventas del plantel para el movimiento · NO caja · admin+secretariado) =====
+// plantel_adhesiones: { eventos:[ {id, nombre, valor, ventas:[{nombre, asignadas, vendidas}]} ] }
+var _dataAdh = null;
+function loadAdhesionesCj(cb){
+  if(!fbReady || !adhesionesRef){ cb({eventos:[]}, 'sinfb'); return; }
+  var pr = adhesionesRef.once('value', function(snap){
+    var v=snap.val()||{}; if(!v.eventos) v.eventos=[];
+    v.eventos=v.eventos.map(function(e){ e.ventas=e.ventas||[]; return e; });
+    _dataAdh=v; cb(v);
+  }, function(err){ cb(null, (err&&err.code==='PERMISSION_DENIED')?'permiso':'error'); });
+  if(pr&&pr.catch) pr.catch(function(){});
+}
+function saveAdhesionesCj(cb){
+  if(!isAdmin() || !fbReady || !adhesionesRef || !_dataAdh) return;
+  adhesionesRef.set(_dataAdh).then(function(){ if(cb) cb(); }).catch(function(){ toast('Error al guardar (revisar reglas de plantel_adhesiones)'); });
+}
+function _eventoAdhPorId(id){ return (_dataAdh.eventos||[]).filter(function(e){return e.id===id;})[0]||null; }
+function renderAdhesionesCj(){
+  var cont=document.getElementById('cj-adh-cont'); var adminBox=document.getElementById('cj-adh-admin');
+  var admin=isAdmin();
+  loadAdhesionesCj(function(d, err){
+    if(!d){
+      cont.innerHTML='<p style="color:var(--danger,#ff5a5a);font-size:12.5px;">'+(err==='permiso'?'Faltan publicar las reglas de Firebase (nodo <code>plantel_adhesiones</code>).':'No se pudo leer las adhesiones.')+'</p>';
+      if(adminBox) adminBox.innerHTML=''; return;
+    }
+    var evs=d.eventos||[];
+    // resumen global
+    var gAsig=0, gVend=0, gRendir=0;
+    evs.forEach(function(e){ (e.ventas||[]).forEach(function(v){ gAsig+=Number(v.asignadas)||0; gVend+=Number(v.vendidas)||0; gRendir+=(Number(v.vendidas)||0)*(Number(e.valor)||0); }); });
+    var sub=document.getElementById('cj-adh-sub');
+    if(sub) sub.innerHTML = evs.length ? ('· '+evs.length+' evento'+(evs.length===1?'':'s')+' · '+gVend+'/'+gAsig+' vendidas · a rendir '+_fmtGsCj(gRendir)) : '';
+    if(!evs.length){ cont.innerHTML='<p style="color:var(--w50);font-size:13px;">Todavía no hay eventos de venta cargados.'+(admin?' Agregá el primero abajo.':'')+'</p>'; }
+    else cont.innerHTML = evs.map(function(e){ return _cardEventoAdh(e, admin); }).join('');
+    // alta de evento (admin)
+    if(adminBox){
+      if(admin){
+        var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;min-width:0;max-width:100%;';
+        adminBox.innerHTML='<div class="card" style="border:1px dashed rgba(255,255,255,.2);"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ NUEVO EVENTO DE VENTA</div>'
+          +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">'
+          +'<input id="cj-adh-nom" placeholder="Nombre (ej: Rifa, Pollada)" style="'+ip+'">'
+          +'<input id="cj-adh-val" type="number" placeholder="Valor por adhesión (Gs.)" style="'+ip+'">'
+          +'<button class="btn btn-primary btn-sm" onclick="agregarEventoAdhCj()" style="grid-column:2;">+ Agregar evento</button>'
+          +'</div></div>';
+      } else adminBox.innerHTML='';
+    }
+  });
+}
+function _cardEventoAdh(e, admin){
+  var valor=Number(e.valor)||0;
+  var ventas=e.ventas||[];
+  var tAsig=0, tVend=0;
+  ventas.forEach(function(v){ tAsig+=Number(v.asignadas)||0; tVend+=Number(v.vendidas)||0; });
+  var tRendir=tVend*valor;
+  // top vendedor
+  var top=null; ventas.forEach(function(v){ if(!top || (Number(v.vendidas)||0)>(Number(top.vendidas)||0)) top=v; });
+  var ip='width:64px;padding:5px 7px;background:var(--navy);border:1px solid var(--w30);border-radius:7px;color:var(--white);font-size:13px;text-align:center;';
+  var h='<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px;">'
+    +'<div><div style="font-weight:900;font-size:15px;color:var(--gold);">🎟️ '+esc(e.nombre||'(sin nombre)')+(admin?' <span style="cursor:pointer;opacity:.7;font-size:12px;" title="Renombrar" onclick="renombrarEventoAdhCj(\''+e.id+'\')">✏️</span>':'')+'</div>'
+    +'<div style="font-size:12px;color:var(--w50);margin-top:2px;">Valor por adhesión: <b style="color:var(--white);">'+_fmtGsCj(valor)+'</b>'+(admin?' <span style="cursor:pointer;opacity:.7;" title="Cambiar valor" onclick="editarValorAdhCj(\''+e.id+'\')">✏️</span>':'')+'</div></div>'
+    +(admin?'<span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;font-size:13px;" title="Eliminar evento" onclick="quitarEventoAdhCj(\''+e.id+'\')">🗑️</span>':'')
+    +'</div>';
+  // tabla
+  h+='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px;">'
+    +'<tr style="color:var(--w50);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.3px;"><th style="padding:4px 6px;">Integrante</th><th style="padding:4px 6px;text-align:center;">Asign.</th><th style="padding:4px 6px;text-align:center;">Vend.</th><th style="padding:4px 6px;text-align:center;">Por vender</th><th style="padding:4px 6px;text-align:right;">A rendir</th>'+(admin?'<th></th>':'')+'</tr>';
+  if(!ventas.length){ h+='<tr><td colspan="'+(admin?6:5)+'" style="padding:8px 6px;color:var(--w50);">Sin integrantes todavía.'+(admin?' Agregá abajo.':'')+'</td></tr>'; }
+  ventas.forEach(function(v, idx){
+    var asg=Number(v.asignadas)||0, vnd=Number(v.vendidas)||0, pv=asg-vnd, rnd=vnd*valor;
+    var esTop=top&&v===top&&vnd>0;
+    h+='<tr style="border-top:1px solid rgba(255,255,255,.08);">'
+      +'<td style="padding:5px 6px;">'+(esTop?'🏆 ':'')+esc(v.nombre||'')+'</td>'
+      +'<td style="padding:5px 6px;text-align:center;">'+(admin?'<input type="number" value="'+asg+'" style="'+ip+'" onchange="setAdhCampoCj(\''+e.id+'\','+idx+',\'asignadas\',this.value)">':asg)+'</td>'
+      +'<td style="padding:5px 6px;text-align:center;">'+(admin?'<input type="number" value="'+vnd+'" style="'+ip+'" onchange="setAdhCampoCj(\''+e.id+'\','+idx+',\'vendidas\',this.value)">':vnd)+'</td>'
+      +'<td style="padding:5px 6px;text-align:center;color:'+(pv>0?'var(--gold)':'var(--w50)')+';">'+pv+'</td>'
+      +'<td style="padding:5px 6px;text-align:right;font-weight:700;color:var(--neon);">'+_fmtGsCj(rnd)+'</td>'
+      +(admin?'<td style="padding:5px 6px;text-align:center;"><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" title="Quitar" onclick="quitarIntegranteAdhCj(\''+e.id+'\','+idx+')">×</span></td>':'')
+      +'</tr>';
+  });
+  h+='<tr style="border-top:2px solid var(--gold);font-weight:900;"><td style="padding:6px;">TOTAL</td><td style="padding:6px;text-align:center;">'+tAsig+'</td><td style="padding:6px;text-align:center;">'+tVend+'</td><td style="padding:6px;text-align:center;">'+(tAsig-tVend)+'</td><td style="padding:6px;text-align:right;color:var(--gold);">'+_fmtGsCj(tRendir)+'</td>'+(admin?'<td></td>':'')+'</tr>';
+  h+='</table></div>';
+  if(admin){
+    var ip2='padding:6px 9px;background:var(--navy);border:1px solid var(--w30);border-radius:7px;color:var(--white);font-size:12.5px;min-width:0;';
+    h+='<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"><input id="cj-adh-int-'+e.id+'" placeholder="Nombre del integrante" style="flex:1;'+ip2+'"><button class="btn btn-sm" onclick="agregarIntegranteAdhCj(\''+e.id+'\')">+ Integrante</button></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function agregarEventoAdhCj(){
+  if(!isAdmin()||!_dataAdh) return;
+  var nom=(document.getElementById('cj-adh-nom').value||'').trim();
+  var val=Number(document.getElementById('cj-adh-val').value)||0;
+  if(!nom){ toast('Poné el nombre del evento'); return; }
+  _dataAdh.eventos=_dataAdh.eventos||[];
+  _dataAdh.eventos.push({ id:'adh'+Date.now()+Math.floor(Math.random()*1000), nombre:nom, valor:val, ventas:[] });
+  saveAdhesionesCj(function(){ renderAdhesionesCj(); toast('Evento agregado'); });
+}
+function renombrarEventoAdhCj(eid){
+  if(!isAdmin()||!_dataAdh) return; var e=_eventoAdhPorId(eid); if(!e) return;
+  var n=prompt('Nombre del evento:', e.nombre||''); if(n===null) return;
+  e.nombre=n.trim(); saveAdhesionesCj(function(){ renderAdhesionesCj(); });
+}
+function editarValorAdhCj(eid){
+  if(!isAdmin()||!_dataAdh) return; var e=_eventoAdhPorId(eid); if(!e) return;
+  var v=prompt('Valor por adhesión (Gs.):', e.valor||0); if(v===null) return;
+  e.valor=Number(v)||0; saveAdhesionesCj(function(){ renderAdhesionesCj(); });
+}
+function quitarEventoAdhCj(eid){
+  if(!isAdmin()||!_dataAdh) return; var e=_eventoAdhPorId(eid); if(!e) return;
+  if(!confirm('¿Eliminar el evento de venta «'+(e.nombre||'')+'» y todas sus ventas cargadas?')) return;
+  _dataAdh.eventos=_dataAdh.eventos.filter(function(x){return x.id!==eid;});
+  saveAdhesionesCj(function(){ renderAdhesionesCj(); toast('Eliminado'); });
+}
+function agregarIntegranteAdhCj(eid){
+  if(!isAdmin()||!_dataAdh) return; var e=_eventoAdhPorId(eid); if(!e) return;
+  var inp=document.getElementById('cj-adh-int-'+eid); var nom=(inp&&inp.value||'').trim();
+  if(!nom){ toast('Poné el nombre'); return; }
+  e.ventas=e.ventas||[]; e.ventas.push({ nombre:nom, asignadas:0, vendidas:0 });
+  saveAdhesionesCj(function(){ renderAdhesionesCj(); });
+}
+function setAdhCampoCj(eid, idx, campo, valor){
+  if(!isAdmin()||!_dataAdh) return; var e=_eventoAdhPorId(eid); if(!e||!e.ventas||!e.ventas[idx]) return;
+  e.ventas[idx][campo]=Number(valor)||0;
+  saveAdhesionesCj(function(){ renderAdhesionesCj(); });
+}
+function quitarIntegranteAdhCj(eid, idx){
+  if(!isAdmin()||!_dataAdh) return; var e=_eventoAdhPorId(eid); if(!e||!e.ventas) return;
+  if(!confirm('¿Quitar a «'+((e.ventas[idx]&&e.ventas[idx].nombre)||'')+'» de este evento?')) return;
+  e.ventas.splice(idx,1);
+  saveAdhesionesCj(function(){ renderAdhesionesCj(); });
+}
 function saveCj(d, allowShrink){
   if(_edicionArchivada){ toast('📅 Estás viendo una edición archivada (solo lectura)'); return; }
   try{ localStorage.setItem(STORE_KEY_CJ, JSON.stringify(d)); }catch(e){}
@@ -5028,7 +5171,7 @@ function abrirPlantel(){
 function showPlantel(name){
   if(name==='accesos' && !isAdmin()) name='seguimiento';
   if(name==='llamados' && !puedeVerSeguimiento()) name='seguimiento';
-  if((name==='seguimiento'||name==='plfinanzas'||name==='llamados') && !puedeVerSeguimiento()) return;
+  if((name==='seguimiento'||name==='plfinanzas'||name==='llamados'||name==='adhesiones') && !puedeVerSeguimiento()) return;
   var pages=document.querySelectorAll('.page');
   for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
   var pg=document.getElementById('page-cj-'+name); if(pg) pg.classList.add('active');
@@ -5037,6 +5180,7 @@ function showPlantel(name){
   if(name==='llamados') renderLlamadosCj();
   if(name==='seguimiento') renderSeguimientoCj();
   if(name==='plfinanzas') renderPlFinanzasCj();
+  if(name==='adhesiones') renderAdhesionesCj();
   if(name==='accesos'){ renderAccesosStaffCj(); renderAccesosSecreCj(); }
   window.scrollTo(0,0);
 }
