@@ -4429,7 +4429,7 @@ function renderLlamadosCj(){
 // llamadosResumen = array (lo usa tambien el tablero). llamadosMeta = coordinadores/apoyo por nombre.
 function _syncLlamadosResumenSeg(dLlam){
   if(!isAdmin() || !fbReady || !seguimientoCjRef || !dLlam) return;
-  var resumen=(dLlam.integrantes||[]).map(function(x){ return {nombre:x.nombre, rol:x.rol||'integrante', pareja:!!x.pareja, guitarrista:!!x.guitarrista, estado:x.estado||'pendiente'}; });
+  var resumen=(dLlam.integrantes||[]).map(function(x){ return {nombre:x.nombre, rol:x.rol||'integrante', pareja:!!x.pareja, guitarrista:!!x.guitarrista, estado:x.estado||'pendiente', fechaEntrega:x.fechaEntrega||'', fechaRespuesta:x.fechaRespuesta||''}; });
   seguimientoCjRef.child('llamadosResumen').set(resumen).catch(function(){});
   var soloNombre=function(x){ return {nombre:x.nombre}; };
   seguimientoCjRef.child('llamadosMeta').set({
@@ -4445,7 +4445,7 @@ function _renderLlamadosSecre(){
     var v=snap.val()||{};
     var resumen=v.llamadosResumen||[]; var meta=v.llamadosMeta||{};
     _pintarResumenLlamCj({integrantes:resumen});
-    var dm=document.getElementById('cj-llam-demora'); if(dm) dm.innerHTML='';
+    _pintarDemoraLlamCj({integrantes:resumen}); // demora: lo que tardaron en decir si/no (fechas, sin PII)
     // coordinadores / apoyo (solo nombres)
     function listaNombres(id, arr, titulo, color){
       var box=document.getElementById(id); if(!box) return;
@@ -4814,22 +4814,31 @@ function _estadoTareaBadgeSeg(est){
   return '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:10px;background:'+m[1]+';color:var(--navy);white-space:nowrap;">'+m[0]+'</span>';
 }
 function _tareaPorId(id){ return (_dataSeg.tareas||[]).filter(function(t){return t.id===id;})[0]||null; }
+var EVENTOS_PLAN = [{key:'campajor', nom:'🏕️ CAMPAJOR', emoji:'🏕️'}, {key:'torneo', nom:'🏆 Torneo', emoji:'🏆'}, {key:'general', nom:'🧭 General · Plantel', emoji:'🧭'}];
+function _evDeTarea(t){ var e=t&&t.evento; return (e==='campajor'||e==='torneo'||e==='general')?e:'campajor'; }
+function _emojiEvTarea(key){ for(var i=0;i<EVENTOS_PLAN.length;i++){ if(EVENTOS_PLAN[i].key===key) return EVENTOS_PLAN[i].emoji; } return '🏕️'; }
 function _pintarPlanSeg(seg){
   var cont=document.getElementById('cj-seg-plan'); var tareas=seg.tareas||[];
   var cnt={entregado:0,curso:0,atrasado:0,iniciar:0};
   tareas.forEach(function(t){ cnt[t.estado||'iniciar']=(cnt[t.estado||'iniciar']||0)+1; });
   var html='<div style="font-size:12px;color:var(--w50);margin-bottom:10px;">'+tareas.length+' tareas · '+cnt.entregado+' entregadas · '+cnt.curso+' en curso · '+cnt.atrasado+' atrasadas · '+cnt.iniciar+' a iniciar</div>';
-  var etapas=[]; tareas.forEach(function(t){ var e=t.etapa||'General'; if(etapas.indexOf(e)<0) etapas.push(e); });
-  etapas.forEach(function(et){
-    html+='<div style="font-weight:800;color:var(--neon);font-size:12.5px;margin:12px 0 6px;">'+esc(et)+'</div>';
-    tareas.forEach(function(t){
-      if((t.etapa||'General')!==et) return;
-      var fechas=(t.ini||t.fin)?(' · 📅 '+esc(t.ini||'?')+' → '+esc(t.fin||'?')):'';
-      var badge=isAdmin()?'<span style="cursor:pointer;" title="Cambiar estado" onclick="cicloEstadoTareaCj(\''+t.id+'\')">'+_estadoTareaBadgeSeg(t.estado)+'</span>':_estadoTareaBadgeSeg(t.estado);
-      html+='<div class="card" style="margin-bottom:6px;padding:10px 12px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">'
-        +'<div style="flex:1;min-width:180px;"><div style="font-weight:700;font-size:13.5px;">'+esc(t.accion||'(sin nombre)')+'</div><div style="font-size:11.5px;color:var(--w50);margin-top:2px;">'+(t.responsable?'👤 '+esc(t.responsable):'')+fechas+'</div></div>'
-        +'<div style="display:flex;align-items:center;gap:8px;">'+badge+(isAdmin()?'<span style="cursor:pointer;opacity:.7;" title="Editar" onclick="editarTareaCj(\''+t.id+'\')">✏️</span><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" title="Quitar" onclick="quitarTareaCj(\''+t.id+'\')">×</span>':'')+'</div>'
-        +'</div></div>';
+  EVENTOS_PLAN.forEach(function(ev){
+    var delEv=tareas.filter(function(t){ return _evDeTarea(t)===ev.key; });
+    if(!delEv.length) return;
+    html+='<div style="margin:16px 0 4px;padding:8px 12px;background:rgba(255,200,40,.08);border-left:3px solid var(--gold);border-radius:8px;font-weight:900;font-size:13.5px;color:var(--gold);">'+ev.nom+' · '+delEv.length+'</div>';
+    var etapas=[]; delEv.forEach(function(t){ var e=t.etapa||'General'; if(etapas.indexOf(e)<0) etapas.push(e); });
+    etapas.forEach(function(et){
+      html+='<div style="font-weight:800;color:var(--neon);font-size:12.5px;margin:10px 0 6px;">'+esc(et)+'</div>';
+      delEv.forEach(function(t){
+        if((t.etapa||'General')!==et) return;
+        var fechas=(t.ini||t.fin)?(' · 📅 '+esc(t.ini||'?')+' → '+esc(t.fin||'?')):'';
+        var badge=isAdmin()?'<span style="cursor:pointer;" title="Cambiar estado" onclick="cicloEstadoTareaCj(\''+t.id+'\')">'+_estadoTareaBadgeSeg(t.estado)+'</span>':_estadoTareaBadgeSeg(t.estado);
+        var evChip=isAdmin()?'<span style="cursor:pointer;" title="Mover de evento" onclick="cicloEventoTareaCj(\''+t.id+'\')">'+_emojiEvTarea(_evDeTarea(t))+'</span>':'';
+        html+='<div class="card" style="margin-bottom:6px;padding:10px 12px;"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">'
+          +'<div style="flex:1;min-width:180px;"><div style="font-weight:700;font-size:13.5px;">'+esc(t.accion||'(sin nombre)')+'</div><div style="font-size:11.5px;color:var(--w50);margin-top:2px;">'+(t.responsable?'👤 '+esc(t.responsable):'')+fechas+'</div></div>'
+          +'<div style="display:flex;align-items:center;gap:8px;">'+evChip+badge+(isAdmin()?'<span style="cursor:pointer;opacity:.7;" title="Editar" onclick="editarTareaCj(\''+t.id+'\')">✏️</span><span style="cursor:pointer;color:var(--danger,#ff5a5a);font-weight:800;" title="Quitar" onclick="quitarTareaCj(\''+t.id+'\')">×</span>':'')+'</div>'
+          +'</div></div>';
+      });
     });
   });
   if(!tareas.length) html+='<p style="font-size:13px;color:var(--w50);">Todavía no hay tareas.'+(isAdmin()?' Agregá la primera abajo.':'')+'</p>';
@@ -4837,7 +4846,9 @@ function _pintarPlanSeg(seg){
     var ip='padding:7px 10px;background:var(--navy);border:1px solid var(--w30);border-radius:8px;color:var(--white);font-size:13px;min-width:0;max-width:100%;';
     html+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px;"><div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:8px;">➕ NUEVA TAREA</div>'
       +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">'
-      +'<input id="cj-seg-t-etapa" placeholder="Etapa (ej: Logística)" style="'+ip+'"><input id="cj-seg-t-resp" placeholder="Responsable" style="'+ip+'">'
+      +'<select id="cj-seg-t-evento" style="'+ip+'"><option value="campajor">🏕️ CAMPAJOR</option><option value="torneo">🏆 Torneo</option><option value="general">🧭 General · Plantel</option></select>'
+      +'<input id="cj-seg-t-etapa" placeholder="Etapa (ej: Logística)" style="'+ip+'">'
+      +'<input id="cj-seg-t-resp" placeholder="Responsable" style="grid-column:1/-1;'+ip+'">'
       +'<input id="cj-seg-t-accion" placeholder="Acción / tarea" style="grid-column:1/-1;'+ip+'">'
       +'<input id="cj-seg-t-ini" type="date" style="'+ip+'"><input id="cj-seg-t-fin" type="date" style="'+ip+'">'
       +'<select id="cj-seg-t-estado" style="'+ip+'"><option value="iniciar">A iniciar</option><option value="curso">En curso</option><option value="atrasado">Atrasado</option><option value="entregado">Entregado</option></select>'
@@ -4846,11 +4857,19 @@ function _pintarPlanSeg(seg){
   }
   cont.innerHTML=html;
 }
+function cicloEventoTareaCj(id){
+  if(!isAdmin()||!_dataSeg) return; var t=_tareaPorId(id); if(!t) return;
+  var orden=['campajor','torneo','general']; var i=orden.indexOf(_evDeTarea(t));
+  t.evento=orden[(i+1)%orden.length];
+  saveSeguimientoCj(function(){ renderSeguimientoCj(); });
+}
 function agregarTareaCj(){
   if(!isAdmin()||!_dataSeg) return;
   var ac=(document.getElementById('cj-seg-t-accion').value||'').trim();
   if(!ac){ toast('Poné la tarea'); return; }
+  var evSel=document.getElementById('cj-seg-t-evento');
   _dataSeg.tareas.push({ id:'tk'+Date.now()+Math.floor(Math.random()*1000),
+    evento:(evSel&&evSel.value)||'campajor',
     etapa:(document.getElementById('cj-seg-t-etapa').value||'General').trim()||'General',
     responsable:(document.getElementById('cj-seg-t-resp').value||'').trim(),
     accion:ac, ini:document.getElementById('cj-seg-t-ini').value, fin:document.getElementById('cj-seg-t-fin').value,
